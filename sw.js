@@ -1,19 +1,14 @@
-/* bump V when you change the files so phones refresh their saved copy */
-var V="games-v3",FILES=["./","index.html","manifest.json","icon-192.png","icon-512.png"];
+/* bump V when you change index.html so phones pick up the new version */
+var V="games-v5",FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(FILES)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener("fetch",function(e){
-  var r=e.request;
-  if(r.method!=="GET")return;
-  var isPage=r.mode==="navigate"||/\.html?$/.test(new URL(r.url).pathname)||new URL(r.url).pathname.slice(-1)==="/";
-  if(isPage){
-    e.respondWith(fetch(r).then(function(res){var cp=res.clone();caches.open(V).then(function(c){c.put("index.html",cp)});return res}).catch(function(){return caches.match("index.html")}));
-    return;
-  }
-  e.respondWith(caches.match(r,{ignoreSearch:true}).then(function(c){
-    return c||fetch(r).then(function(res){
-      if(new URL(r.url).origin===location.origin){var cp=res.clone();caches.open(V).then(function(x){x.put(r,cp)})}
+  if(e.request.method!=="GET")return;
+  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(r){
+    return r||fetch(e.request).then(function(res){
+      var u=new URL(e.request.url);
+      if(u.origin===location.origin){var cp=res.clone();caches.open(V).then(function(c){c.put(e.request,cp)})}
       return res;
-    });
+    }).catch(function(){return caches.match("index.html")});
   }));
 });
