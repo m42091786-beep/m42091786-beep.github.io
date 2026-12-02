@@ -142,6 +142,30 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
 .rc.cool .cn{display:block}
 .rc.cool{opacity:.75}
 </style>
+<style id="q-css">
+#qgear{position:fixed;left:8px;top:8px;top:calc(8px + env(safe-area-inset-top,0px));width:40px;height:40px;z-index:10;border-radius:50%;border:2px solid var(--on);background:rgba(0,0,0,.45);color:var(--on);font-size:20px;line-height:1;padding:0;cursor:pointer}
+#qfpsb{display:none;position:fixed;left:8px;top:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:10;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.6);color:#86efac;pointer-events:none}
+#ninja .nhud{padding-left:84px}
+#qpanel{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#qpanel.on{display:flex}
+.qcard{background:var(--panel);color:var(--ink);border-radius:22px;padding:18px 20px 16px;width:88vw;max-width:340px;max-height:94vh;overflow-y:auto;box-shadow:0 8px 30px rgba(0,0,0,.4);text-align:center}
+.qcard h3{margin:0 0 8px;font-size:24px;font-weight:800}
+.qs{position:relative;height:96px;margin:0 30px;direction:ltr;touch-action:none;cursor:pointer}
+.qline{position:absolute;left:0;right:0;top:25px;height:6px;border-radius:3px;background:rgba(127,127,127,.45)}
+.qfill{position:absolute;left:0;top:25px;height:6px;border-radius:3px;background:var(--gold);width:50%}
+.qdot{position:absolute;top:22px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ink);opacity:.45}
+.qthumb{position:absolute;top:9px;left:50%;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--gold);border:3px solid var(--ink);box-sizing:border-box}
+.ql{position:absolute;top:54px;width:70px;margin-left:-35px;line-height:1.2;opacity:.6}
+.ql b{display:block;font-size:20px;font-weight:800}
+.ql small{display:block;font-size:12px;font-weight:700}
+.ql.on{opacity:1;color:#d97706}
+.qmode{font-size:16px;font-weight:800;margin-top:2px}
+.qfps{font-size:15px;font-weight:700;margin-top:6px;min-height:20px}
+.qnote{font-size:12px;opacity:.8;margin-top:4px;line-height:1.4;min-height:16px}
+.qbtn{display:block;width:100%;font:inherit;font-weight:800;font-size:19px;min-height:48px;border:0;border-radius:14px;background:var(--ink);color:var(--panel);cursor:pointer;margin-top:10px;padding:0 10px}
+.qbtn.alt{background:transparent;color:var(--ink);border:2px solid var(--line);font-size:15px;min-height:42px}
+</style>
+
 </head>
 <body>
 
@@ -193,6 +217,103 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
   </div>
   <div class="count" id="count" hidden></div>
 </div>
+
+<script>
+/* الجودة: عدد الإطارات (30 / 60 / 120 / تلقائي) + دقة الرسم */
+(function(){
+  var nRAF=window.requestAnimationFrame||window.webkitRequestAnimationFrame,
+      nCAF=window.cancelAnimationFrame||window.webkitCancelAnimationFrame;
+  if(!nRAF||!nCAF)return;
+  var KEY="q:fps",TKEY="q:tier",mode="auto",tier=60,itv=0,then=0,tickTs=-1,tickPass=true,ema=16.7,bad=0,nativeMs=0,subs=[],map={},nid=1;
+  var ndpr=window.devicePixelRatio||1;
+  function lsGet(k){try{return window.localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{window.localStorage.setItem(k,String(v))}catch(e){}}
+  var m0=lsGet(KEY);if(m0==="30"||m0==="60"||m0==="120"||m0==="auto")mode=m0;
+  function effFps(){return mode==="auto"?tier:(+mode)}
+  function recalc(){var c=effFps();c=c>=120?0:c;itv=c?1000/c:0;ema=itv||8.3;bad=0}
+  function notify(){var i;for(i=0;i<subs.length;i++){try{subs[i]()}catch(e){}}}
+  function pickTier(ms){
+    var fps=1000/(ms||16.7),cores=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory||0;
+    if(fps<50||(mem&&mem<=1)||cores<=2)return 30;
+    if(fps>=100&&cores>=6&&(!mem||mem>=4))return 120;
+    return 60;
+  }
+  function measure(){
+    var arr=[],lastT=0,n=0;
+    function f(ts){
+      if(lastT){var d=ts-lastT;if(d>2&&d<100)arr.push(d)}
+      lastT=ts;n++;
+      if(n<45){nRAF.call(window,f);return}
+      if(arr.length>10){
+        arr.sort(function(a,b){return a-b});
+        nativeMs=arr[Math.floor(arr.length/2)];
+        var t=pickTier(nativeMs),sv=+lsGet(TKEY)||0;
+        if(sv&&sv<t)t=sv;
+        tier=t;recalc();notify();
+      }
+    }
+    nRAF.call(window,f);
+  }
+  function judge(d){
+    if(mode!=="auto"||d>250)return;
+    ema=ema*0.9+d*0.1;
+    var thr=tier>=120?11.5:(tier>=60?21:1e9);
+    if(ema>thr){bad++}else if(bad>0){bad--}
+    if(bad>=60){tier=tier>=120?60:30;lsSet(TKEY,tier);recalc();notify()}
+  }
+  function decide(ts){
+    if(ts===tickTs)return tickPass;
+    tickTs=ts;
+    var d=ts-then;
+    if(itv&&d<itv-1.5){tickPass=false;return false}
+    if(then)judge(d);
+    then=(itv&&d>=itv)?ts-(d%itv):ts;
+    tickPass=true;return true;
+  }
+  window.requestAnimationFrame=function(cb){
+    var id=nid++;
+    function step(ts){
+      if(!map[id])return;
+      if(typeof ts!=="number")ts=(window.performance&&performance.now)?performance.now():Date.now();
+      if(!decide(ts)){map[id]=nRAF.call(window,step);return}
+      delete map[id];
+      cb(ts);
+    }
+    map[id]=nRAF.call(window,step);
+    return id;
+  };
+  window.cancelAnimationFrame=function(id){
+    if(map[id]){nCAF.call(window,map[id]);delete map[id]}
+  };
+  /* دقة الرسم حسب الجودة: 30 خفيف، 60 متوازن، 120 عالي (دقة الشاشة الكاملة) */
+  try{
+    Object.defineProperty(window,"devicePixelRatio",{configurable:true,get:function(){
+      var c=effFps();
+      return c>=120?ndpr:Math.min(ndpr,c>=60?1.5:1);
+    }});
+  }catch(e){}
+  function nat(){
+    if(!nativeMs)return 0;
+    var f=1000/nativeMs,a=[30,45,60,72,90,120,144,165],i;
+    for(i=0;i<a.length;i++){if(Math.abs(f-a[i])<=a[i]*0.08)return a[i]}
+    return Math.round(f);
+  }
+  window.QFPS={
+    getMode:function(){return mode},
+    setMode:function(v){
+      if(v!=="30"&&v!=="60"&&v!=="120"&&v!=="auto")return;
+      mode=v;lsSet(KEY,v);
+      if(v==="auto"){lsSet(TKEY,0);tier=pickTier(nativeMs)}
+      recalc();notify();
+    },
+    eff:effFps,
+    native:nat,
+    onChange:function(f){subs.push(f)}
+  };
+  recalc();
+  window.addEventListener("load",function(){setTimeout(measure,400)});
+})();
+</script>
 
 <script>
 (function(){
@@ -2188,6 +2309,91 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
   if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
     window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
   }
+})();
+</script>
+<script>
+/* زر الإعدادات (برا الألعاب بس) + رقم الإطارات أثناء اللعب */
+(function(){
+  var Q=window.QFPS;if(!Q)return;
+  var body=document.body,panelOn=false,looping=false,cnt=0,t0=0,curFps=0,STOPS=["30","60","120"],drag=false;
+  var PANEL='<div class="qcard"><h3>\u2699\uFE0F الجودة</h3>'
+    +'<div class="qs" id="qs"><div class="qline" id="qline"></div><div class="qfill" id="qfill"></div>'
+    +'<div class="qdot" style="left:0"></div><div class="qdot" style="left:50%"></div><div class="qdot" style="left:100%"></div>'
+    +'<div class="qthumb" id="qthumb"></div>'
+    +'<div class="ql" style="left:0"><b>30</b><small>خفيف</small></div>'
+    +'<div class="ql" style="left:50%"><b>60</b><small>متوازن</small></div>'
+    +'<div class="ql" style="left:100%"><b>120</b><small>عالي</small></div></div>'
+    +'<div class="qmode" id="qmode"></div><div class="qfps" id="qfps"></div><div class="qnote" id="qnote"></div>'
+    +'<button type="button" class="qbtn alt" id="qauto">رجّعها تلقائي</button>'
+    +'<button type="button" class="qbtn" id="qclose">تم</button></div>';
+  var gear=document.createElement("button");gear.id="qgear";gear.type="button";gear.setAttribute("aria-label","الإعدادات");gear.innerHTML="\u2699\uFE0F";
+  var badge=document.createElement("div");badge.id="qfpsb";
+  var panel=document.createElement("div");panel.id="qpanel";panel.innerHTML=PANEL;
+  body.appendChild(gear);body.appendChild(badge);body.appendChild(panel);
+  function $(i){return document.getElementById(i)}
+  var qs=$("qs"),qline=$("qline"),qfill=$("qfill"),qthumb=$("qthumb"),modeEl=$("qmode"),fpsEl=$("qfps"),noteEl=$("qnote"),autoBtn=$("qauto"),labs=panel.querySelectorAll(".ql"),home=$("home"),count=$("count");
+
+  function place(r){var p=(r*100)+"%";qthumb.style.left=p;qfill.style.width=p}
+  function sync(){
+    var m=Q.getMode(),e=Q.eff(),i=e>=120?2:(e>=60?1:0),n=Q.native(),t,j;
+    if(!drag)place(i/2);
+    for(j=0;j<labs.length;j++){if(j===i)labs[j].classList.add("on");else labs[j].classList.remove("on")}
+    if(m==="auto"){modeEl.textContent="تلقائي: الجهاز اختار "+e;autoBtn.style.display="none"}
+    else{modeEl.textContent="يدوي: "+e;autoBtn.style.display="block"}
+    t=n?("أقصى سرعة لشاشتك: "+n):"";
+    if(n&&e>=120&&n<100)t+=" \u2014 فما بتطلع فوق "+n+" مهما حطيت";
+    noteEl.textContent=t;
+  }
+  function loop(ts){
+    if(!panelOn){looping=false;return}
+    cnt++;if(!t0)t0=ts;
+    if(ts-t0>=600){curFps=Math.round(cnt*1000/(ts-t0));cnt=0;t0=ts;fpsEl.textContent="الفعلي هلأ: "+curFps+" إطار بالثانية"}
+    window.requestAnimationFrame(loop);
+  }
+  function startLoop(){if(looping)return;looping=true;cnt=0;t0=0;window.requestAnimationFrame(loop)}
+
+  function ratioFrom(e){var r=qline.getBoundingClientRect(),x=(e.clientX-r.left)/(r.width||1);return x<0?0:(x>1?1:x)}
+  qs.addEventListener("pointerdown",function(e){drag=true;try{qs.setPointerCapture(e.pointerId)}catch(x){}place(ratioFrom(e));e.preventDefault()});
+  qs.addEventListener("pointermove",function(e){if(drag)place(ratioFrom(e))});
+  qs.addEventListener("pointerup",function(e){
+    if(!drag)return;drag=false;
+    var r=ratioFrom(e),i=r<0.25?0:(r<0.75?1:2);
+    Q.setMode(STOPS[i]);sync();
+  });
+  qs.addEventListener("pointercancel",function(){drag=false;sync()});
+  autoBtn.addEventListener("click",function(){Q.setMode("auto");sync()});
+  $("qclose").addEventListener("click",function(){panelOn=false;panel.classList.remove("on")});
+  gear.addEventListener("pointerdown",function(e){e.stopPropagation()});
+  gear.addEventListener("click",function(){
+    panelOn=true;panel.classList.add("on");
+    fpsEl.textContent="";sync();startLoop();
+  });
+
+  /* الزر بيختفي أثناء اللعب والعدّ التنازلي، ورقم الإطارات بيظهر مكانه */
+  function setVis(){
+    var pl=!!(home&&!home.hidden),ct=!!(count&&!count.hidden),v,n;
+    gear.style.display=(pl||ct)?"none":"block";
+    if(pl){
+      v=Q.eff();n=Q.native();if(n&&v>n)v=n;
+      badge.textContent=v+" FPS";badge.style.display="block";
+    }else badge.style.display="none";
+    if((pl||ct)&&panelOn){panelOn=false;panel.classList.remove("on")}
+  }
+  if(window.MutationObserver){
+    var mo=new MutationObserver(setVis);
+    if(home)mo.observe(home,{attributes:true,attributeFilter:["hidden"]});
+    if(count)mo.observe(count,{attributes:true,attributeFilter:["hidden"]});
+  }
+  setInterval(setVis,400);
+
+  var lastD=window.devicePixelRatio;
+  function fireResize(){var ev;try{ev=document.createEvent("Event");ev.initEvent("resize",true,false);window.dispatchEvent(ev)}catch(x){}}
+  Q.onChange(function(){
+    sync();setVis();
+    var d=window.devicePixelRatio;
+    if(d!==lastD){lastD=d;fireResize()}
+  });
+  sync();setVis();
 })();
 </script>
 </body>
