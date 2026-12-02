@@ -316,6 +316,24 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
 </script>
 
 <script>
+/* سقف أمان إضافي لدقة الكانفس على الأجهزة الضعيفة أو المجهولة، فوق نظام الجودة الموجود */
+(function(){
+  try{
+    var om=Object.getOwnPropertyDescriptor(window,"devicePixelRatio");
+    if(!om||!om.get||!om.configurable)return;
+    var cores=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory||0;
+    var weak=(mem&&mem<=1)||cores<=2||(!mem&&cores<=4);
+    if(!weak)return;
+    var baseGet=om.get;
+    Object.defineProperty(window,"devicePixelRatio",{configurable:true,get:function(){
+      var v=baseGet.call(window);
+      return v>1.5?1.5:v;
+    }});
+  }catch(e){}
+})();
+</script>
+
+<script>
 (function(){
   function rr(x,y,w,h,r){r=Math.min(Array.isArray(r)?r[0]:r,Math.abs(w)/2,Math.abs(h)/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()}
   if(window.Path2D&&!Path2D.prototype.roundRect)Path2D.prototype.roundRect=rr;
@@ -328,11 +346,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
 
   var INTRO={
     tug:["شدّ الحبل","اثنين على نفس الموبايل. كل واحد يضغط على نصّه بأسرع ما يقدر ويشدّ الحبل لعند خصمه."],
-    crown:["سباق التاج","اسحب إصبعك على نصّك لتحرّك شخصيتك بين الأشجار. خذ التاج وابقَ ماسكه 20 ثانية. إذا لمسك خصمك وإنت ماسكه، بياخده منك. وخذ كرة الطاقة ⚡ لتركض أسرع 3 ثواني. والباب البرتقالي عند البيت بياخدكم لعالم تاني: أرض بركان، ونيازك بتضرب من فوق. وإذا انضرب حامل التاج بيخسره. وإذا وقفت بمكانك أكتر من 0.2 ثانية بينزل عليك نيزك، فضلّك متحرّك!"]
+    crown:["سباق التاج","اسحب إصبعك على نصّك لتحرّك شخصيتك بين الأشجار. خذ التاج وابقَ ماسكه 20 ثانية. إذا لمسك خصمك وإنت ماسكه، بياخده منك. وخذ كرة الطاقة ⚡ لتركض أسرع 3 ثواني. والباب البرتقالي عند البيت بياخدكم لعالم تاني: أرض بركان، ونيازك بتضرب من فوق. وإذا انضرب حامل التاج بيخسره. وإذا وقفت بمكانك أكتر من 0.2 ثانية بينزل عليك نيزك، فضلّك متحرّك! وفي وحش طالع من كهف، إذا وقفت ساكن كتير بيشوفك ويطلق عليك ليزر من عينه قبل ما يلحقلك، وإذا مسكك بيجمّدك شوي!"]
   };
   var INTRO_AI={
     tug:["شدّ الحبل ضد الذكاء الاصطناعي","إنت الثعلب 🦊 تحت، والدبّ 🐻 هو الذكاء الاصطناعي وبيضغط بسرعة كبيرة. اضغط بأسرع ما تقدر."],
-    crown:["سباق التاج ضد الذكاء الاصطناعي","إنت الولد البرتقالي 🟠. اسحب إصبعك بأي مكان على الشاشة لتتحرّك بين الأشجار. خذ التاج وابقَ ماسكه 20 ثانية، والأزرق 🔵 (الذكاء الاصطناعي) بيطاردك. وخذ كرة الطاقة ⚡ لتركض أسرع 3 ثواني. والباب البرتقالي عند البيت بياخدكم لعالم تاني: أرض بركان، ونيازك بتضرب من فوق. وإذا انضرب حامل التاج بيخسره. وإذا وقفت بمكانك أكتر من 0.2 ثانية بينزل عليك نيزك، فضلّك متحرّك!"]
+    crown:["سباق التاج ضد الذكاء الاصطناعي","إنت الولد البرتقالي 🟠. اسحب إصبعك بأي مكان على الشاشة لتتحرّك بين الأشجار. خذ التاج وابقَ ماسكه 20 ثانية، والأزرق 🔵 (الذكاء الاصطناعي) بيطاردك. وخذ كرة الطاقة ⚡ لتركض أسرع 3 ثواني. والباب البرتقالي عند البيت بياخدكم لعالم تاني: أرض بركان، ونيازك بتضرب من فوق. وإذا انضرب حامل التاج بيخسره. وإذا وقفت بمكانك أكتر من 0.2 ثانية بينزل عليك نيزك، فضلّك متحرّك! وفي وحش طالع من كهف، إذا وقفت ساكن كتير بيشوفك ويطلق عليك ليزر من عينه قبل ما يلحقلك، وإذا مسكك بيجمّدك شوي!"]
   };
 
   function view(n){
@@ -475,7 +493,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     if(np===3)P.push({x:W*0.75,y:H*0.8,e:"🟢",c:"#16a34a",s:0,k:null});
     if(ai&&np===3){P[0].x=W*0.25;P[1].x=W/2;P[2].y=H*0.2}
     aiDirs=[{x:0,y:0},{x:0,y:0},{x:0,y:0}];aiIdxs=[0,0,0];aiRecoil=[0,0,0];
-    crown={x:W/2,y:H/2,h:-1};lock=0;aiNext=0;aiIdx=-1;aiDir={x:0,y:0};warnIdx=-1;tickAcc=9;orb=null;orbT=4+Math.random()*2;P.forEach(function(p){p.bt=0});crLayout();buildBg();hud();evReset();
+    crown={x:W/2,y:H/2,h:-1};lock=0;aiNext=0;aiIdx=-1;aiDir={x:0,y:0};warnIdx=-1;tickAcc=9;orb=null;orbT=4+Math.random()*2;P.forEach(function(p){p.bt=0});crLayout();buildBg();hud();evReset();monReset();
   }
   function hud(){
     var t=P.map(function(p){return p.e+" "+p.s.toFixed(1)}).join("   ")+"   من "+T;
@@ -491,6 +509,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
       if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
       gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(vol||0.2,t+0.015);gn.gain.exponentialRampToValueAtTime(0.0001,t+d);
       o.connect(gn);gn.connect(ac.destination);o.start(t);o.stop(t+d+0.03);
+      o.onended=function(){try{o.disconnect();gn.disconnect()}catch(e2){}};
     }catch(e){}
   }
   function sTake(){[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,i*0.07,0.3,"triangle",0.18)})}
@@ -527,6 +546,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
       s.buffer=b;fl.type="bandpass";fl.frequency.value=f;fl.Q.value=2;
       gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(0.0001,t+d);
       s.connect(fl);fl.connect(gn);gn.connect(ac.destination);s.start(t);
+      s.onended=function(){try{s.disconnect();fl.disconnect();gn.disconnect()}catch(e2){}};
     }catch(e){}
   }
   function sPull(w){
@@ -1898,7 +1918,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
       p.x=Math.max(R,Math.min(W-R,p.x));p.y=Math.max(R,Math.min(H-R,p.y));
       for(var q2=0;q2<P.length;q2++){if(q2===i)continue;var o2=P[q2],ddx=p.x-o2.x,ddy=p.y-o2.y,dd=Math.hypot(ddx,ddy);if(dd<2*R){if(dd<0.01){ddx=1;ddy=0;dd=1}var ps=(2*R-dd)/2/dd;p.x+=ddx*ps;p.y+=ddy*ps;o2.x-=ddx*ps;o2.y-=ddy*ps;p.x=Math.max(R,Math.min(W-R,p.x));p.y=Math.max(R,Math.min(H-R,p.y))}}
     });
-    P.forEach(pushOb);orbStep(dt);evStep(dt,now);
+    P.forEach(pushOb);orbStep(dt);evStep(dt,now);monStep(dt,now);
     if(crown.h<0){
       for(var i=0;i<P.length;i++){if(dist(P[i],crown)<R+20){crown.h=i;lock=now+800;snd("pick",i);break}}
     }else{
@@ -1912,7 +1932,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
   }
 
   /* ===== سباق التاج: غابة وبيت وشخصيات صغيرة وكرة طاقة ===== */
-  var orb=null,orbT=4,bgc=null,OB=[],HOUSE=null;
+  var orb=null,orbT=4,bgc=null,OB=[],HOUSE=null,MON=null,CAVE=null,MON_E=["\uD83E\uDD96","\uD83D\uDC79"];
   function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
   function crLayout(){
     var cr=Math.max(24,Math.min(34,W*0.075));
@@ -1921,6 +1941,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     [0.1,0.26,0.4,0.6,0.74,0.9].forEach(function(f){OB.push({x:W*0.96,y:H*f,r:cr*0.8,cr:cr})});
     [[0.3,0.36],[0.7,0.36],[0.3,0.64],[0.7,0.64]].forEach(function(q){OB.push({x:W*q[0],y:H*q[1],r:cr*0.78,cr:cr*0.95})});
     HOUSE={x:W*0.07,y:H*0.02,w:W*0.22,h:Math.min(H*0.1,58)};
+    CAVE={x:W*0.08,y:H*0.95};
   }
   function crTree(c,x,y,cr,sd){
     var k,blobs=[];
@@ -1964,6 +1985,20 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
       c.fillStyle="#ffd54a";c.beginPath();c.arc(q.x+q.w*0.55,q.y+q.h+5,1.6,0,6.2832);c.fill();
     }
     OB.slice().sort(function(a,b){return a.y-b.y}).forEach(function(o,i){crTree(c,o.x,o.y,o.cr,i*1.3)});
+    if(CAVE){
+      var ccx=CAVE.x,ccy=CAVE.y;
+      var cg1=c.createRadialGradient(ccx,ccy,2,ccx,ccy,46);cg1.addColorStop(0,"rgba(15,12,9,.8)");cg1.addColorStop(1,"rgba(15,12,9,0)");
+      c.fillStyle=cg1;c.beginPath();c.ellipse(ccx,ccy,46,34,0,0,6.2832);c.fill();
+      var rockPts=[[-30,6],[-26,-14],[-14,-26],[0,-30],[14,-25],[27,-12],[31,6],[22,10],[16,2],[8,-10],[0,-13],[-8,-9],[-16,3],[-23,10]];
+      c.fillStyle="#5a4c3a";c.strokeStyle="#3a3024";c.lineWidth=3;c.lineJoin="round";
+      c.beginPath();rockPts.forEach(function(q,qi){var rx=ccx+q[0],ry=ccy+q[1];if(qi===0)c.moveTo(rx,ry);else c.lineTo(rx,ry)});c.closePath();c.fill();c.stroke();
+      c.fillStyle="rgba(255,255,255,.1)";c.beginPath();c.ellipse(ccx-14,ccy-16,9,5,0.5,0,6.2832);c.fill();
+      c.fillStyle="#241c14";c.beginPath();c.ellipse(ccx,ccy+2,19,14,0,0,6.2832);c.fill();
+      var cg2=c.createRadialGradient(ccx,ccy+2,2,ccx,ccy+2,17);cg2.addColorStop(0,"#000000");cg2.addColorStop(1,"rgba(0,0,0,0)");
+      c.fillStyle=cg2;c.beginPath();c.ellipse(ccx,ccy+2,17,12,0,0,6.2832);c.fill();
+      c.strokeStyle="rgba(90,76,58,.6)";c.lineWidth=2;
+      [[-20,-6,-24,8],[20,-4,24,9],[6,-22,10,-8]].forEach(function(q){c.beginPath();c.moveTo(ccx+q[0],ccy+q[1]);c.lineTo(ccx+q[2],ccy+q[3]);c.stroke()});
+    }
   }
   function pushOb(p){
     var i,o,dx,dy,dd,m,rad=R*0.8;
@@ -2100,6 +2135,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
       c.fillStyle="#4a3330";c.beginPath();c.arc(o.x-o.cr*0.25,o.y-o.cr*0.3,o.cr*0.4,0,6.2832);c.fill();
       c.strokeStyle="#ff8a2a";c.lineWidth=2;c.beginPath();c.moveTo(o.x+o.cr*0.1,o.y-o.cr*0.1);c.lineTo(o.x+o.cr*0.45,o.y+o.cr*0.25);c.lineTo(o.x+o.cr*0.3,o.y+o.cr*0.6);c.stroke();
     });
+    if(CAVE){
+      var cg2=c.createRadialGradient(CAVE.x,CAVE.y,2,CAVE.x,CAVE.y,32);cg2.addColorStop(0,"rgba(255,90,20,.5)");cg2.addColorStop(1,"rgba(255,90,20,0)");
+      c.fillStyle=cg2;c.beginPath();c.ellipse(CAVE.x,CAVE.y,32,24,0,0,6.2832);c.fill();
+      c.fillStyle="#241210";c.strokeStyle="#ff7a18";c.lineWidth=3;c.beginPath();c.ellipse(CAVE.x,CAVE.y,20,15,0,0,6.2832);c.fill();c.stroke();
+      c.fillStyle="#0c0503";c.beginPath();c.ellipse(CAVE.x,CAVE.y,13,10,0,0,6.2832);c.fill();
+    }
   }
   function sMeteor(){tone(1000,0,0.35,"sine",0.05,260)}
   function sBoom(){nz(0.35,0.3,280);tone(130,0,0.3,"sawtooth",0.12,45)}
@@ -2156,7 +2197,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
       if(p.nc>0)p.nc-=dt;
       sl=!p.k||Math.hypot(p.k.dx,p.k.dy)<8;
       if(sl)p.still=(p.still||0)+dt;else p.still=0;
-      if(ev.g>1.2&&p.still>=STILL_T&&!(p.nc>0)){
+      if(ev.g>1.2&&p.still>=STILL_T&&!(p.nc>0)&&ev.m.length<5){
         ev.m.push({x:p.x,y:p.y,t:0,fuse:1.0,r:46,b:-1});sMeteor();p.nc=2.2;p.still=0;
       }
     }
@@ -2172,9 +2213,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
       ev.t+=dt;ev.sp-=dt;lv=Math.min(1,ev.t/45);
       if(ev.sp<=0){
         cnt=1+(lv>0.45?1:0)+(lv>0.8?1:0);
+        cnt=Math.max(1,cnt-2);
         for(c=0;c<cnt;c++){
           s=(Math.random()<0.35?nearHolder():null)||freeSpot(90,40);
-          if(s){ev.m.push({x:s.x,y:s.y,t:0,fuse:1.6-0.7*lv,r:40+16*lv,b:-1});sMeteor()}
+          if(s&&ev.m.length<5){ev.m.push({x:s.x,y:s.y,t:0,fuse:1.6-0.7*lv,r:40+16*lv,b:-1});sMeteor()}
         }
         ev.sp=1.8-1.2*lv;
       }
@@ -2226,6 +2268,106 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     for(i=0;i<P.length;i++)if(P[i].burn>0)txt("🔥",P[i].x,P[i].y-R-4,34);
     if(ev.fl>0){g.fillStyle="rgba(255,160,40,"+(ev.fl/0.7*0.7)+")";g.fillRect(0,0,W,H)}
   }
+  /* ===== الوحش: يطلع من الكهف، يلف، يلاحق لاعب واقف، يمسكه ويجمّده ===== */
+  var MON_RUN=220,MON_BEAM=230,MON_HOLD=5;
+  function monReset(){MON={state:"hidden",x:CAVE?CAVE.x:0,y:CAVE?CAVE.y:0,restT:2+Math.random()*1.5,stam:0,stamMax:14,ang:0,lockT:0,holdT:0,target:-1,capId:-1,wob:0,wobT:0,land:0,still:[0,0,0],beamT:0,beamMax:0.3,rtx:0,rty:0,rwait:0,huntT:1.2+Math.random()*1.8,lastTarget:-1}}
+  function monStep(dt,now){
+    if(!CAVE||!MON)return;
+    if(ev.on&&MON.land===0){MON.land=1;MON.state="hidden";MON.restT=0.6;MON.x=CAVE.x;MON.y=CAVE.y;MON.target=-1;MON.capId=-1}
+    var i,p,sl;
+    for(i=0;i<P.length;i++){p=P[i];sl=!p.k||Math.hypot(p.k.dx,p.k.dy)<8;MON.still[i]=sl?(MON.still[i]||0)+dt:0}
+    if(MON.state==="hidden"){
+      MON.restT-=dt;
+      if(MON.restT<=0){MON.state="roam";MON.stam=MON.stamMax;MON.x=CAVE.x;MON.y=CAVE.y;MON.ang=Math.random()*6.2832;MON.huntT=1.2+Math.random()*1.8}
+      return;
+    }
+    if(MON.state==="roam"){
+      MON.stam-=dt;
+      if(MON.rwait<=0){
+        var fs0=freeSpot(40,20);
+        if(fs0){MON.rtx=fs0.x;MON.rty=fs0.y}else{MON.rtx=CAVE.x;MON.rty=CAVE.y}
+        MON.rwait=2+Math.random()*1.6;
+      }else MON.rwait-=dt;
+      var dx=MON.rtx-MON.x,dy=MON.rty-MON.y,dl=Math.hypot(dx,dy)||1;
+      if(dl>10){MON.x+=dx/dl*95*dt;MON.y+=dy/dl*95*dt}else MON.rwait=0;
+      pushOb(MON);
+      if(MON.stam<=0){MON.state="back";return}
+      MON.huntT-=dt;
+      if(MON.huntT<=0&&P.length>0){
+        var pool=[];
+        for(i=0;i<P.length;i++){if(P.length<=1||i!==MON.lastTarget)pool.push(i)}
+        if(!pool.length||Math.random()<0.15){pool=[];for(i=0;i<P.length;i++)pool.push(i)}
+        var bi=pool[Math.floor(Math.random()*pool.length)],pl2=P[bi],bd2=Math.hypot(pl2.x-MON.x,pl2.y-MON.y);
+        MON.state="lock";MON.target=bi;MON.lastTarget=bi;
+        MON.beamMax=Math.max(0.25,Math.min(0.9,bd2/MON_BEAM));MON.beamT=0;MON.lockT=MON.beamMax;
+      }
+      return;
+    }
+    if(MON.state==="lock"){
+      MON.beamT+=dt;MON.lockT-=dt;
+      if(MON.lockT<=0){MON.state="chase";MON.wobT=0}
+      return;
+    }
+    if(MON.state==="chase"){
+      MON.stam-=dt*0.5;p=P[MON.target];
+      if(!p){MON.state="roam";return}
+      MON.wobT-=dt;if(MON.wobT<=0){MON.wob=(Math.random()-0.5)*1.6;MON.wobT=0.4+Math.random()*0.4}
+      var dx2=p.x-MON.x,dy2=p.y-MON.y,dl2=Math.hypot(dx2,dy2)||1,an=Math.atan2(dy2,dx2)+MON.wob;
+      MON.x+=Math.cos(an)*MON_RUN*dt;MON.y+=Math.sin(an)*MON_RUN*dt;pushOb(MON);
+      if(dl2<R+18){
+        MON.state="hold";MON.holdT=MON_HOLD;MON.capId=MON.target;
+        if(crown.h===MON.target){var fs=freeSpot(120,30)||{x:W/2,y:H/2};crown.h=-1;crown.x=fs.x;crown.y=fs.y}
+      }else if(MON.stam<=0)MON.state="back";
+      return;
+    }
+    if(MON.state==="hold"){
+      p=P[MON.capId];if(p){p.x=MON.x;p.y=MON.y}
+      MON.holdT-=dt;
+      if(MON.holdT<=0){MON.still[MON.capId]=0;MON.target=-1;MON.capId=-1;if(MON.stam>0){MON.state="roam";MON.huntT=1.2+Math.random()*1.8}else MON.state="back"}
+      return;
+    }
+    if(MON.state==="back"){
+      var dxb=CAVE.x-MON.x,dyb=CAVE.y-MON.y,dlb=Math.hypot(dxb,dyb);
+      if(dlb<10){MON.state="hidden";MON.restT=5+Math.random()*3;MON.target=-1;MON.capId=-1;return}
+      MON.x+=dxb/dlb*110*dt;MON.y+=dyb/dlb*110*dt;pushOb(MON);
+    }
+  }
+  function drawLavaMon(x,y,now){
+    var pul=1+0.06*Math.sin(now/260);
+    var glC=g.createRadialGradient(x,y+8,4,x,y+8,50*pul);
+    glC.addColorStop(0,"rgba(255,140,30,.5)");glC.addColorStop(1,"rgba(255,80,10,0)");
+    g.fillStyle=glC;g.beginPath();g.arc(x,y+8,50*pul,0,6.2832);g.fill();
+    var bodyPts=[[-26,26],[-33,6],[-26,-16],[-11,-29],[9,-31],[24,-18],[31,0],[26,20],[15,31],[-6,33]];
+    g.fillStyle="#241a14";g.strokeStyle="#120d09";g.lineWidth=3;g.lineJoin="round";
+    g.beginPath();bodyPts.forEach(function(q,qi){var px=x+q[0]*pul,py=y+q[1]*pul;if(qi===0)g.moveTo(px,py);else g.lineTo(px,py)});g.closePath();g.fill();g.stroke();
+    g.strokeStyle="rgba(255,130,30,.9)";g.lineWidth=2.6;g.lineCap="round";
+    [[-16,11,-5,-2,7,9],[2,-18,11,-7,18,5],[-20,-7,-11,4,-2,-5]].forEach(function(q){g.beginPath();g.moveTo(x+q[0],y+q[1]);g.lineTo(x+q[2],y+q[3]);g.lineTo(x+q[4],y+q[5]);g.stroke()});
+    g.fillStyle="#3a2a1c";
+    g.beginPath();g.moveTo(x-16,y-24);g.lineTo(x-23,y-40);g.lineTo(x-9,y-26);g.closePath();g.fill();
+    g.beginPath();g.moveTo(x+14,y-24);g.lineTo(x+23,y-39);g.lineTo(x+9,y-26);g.closePath();g.fill();
+    var ep=0.7+0.3*Math.sin(now/180);
+    g.fillStyle="rgba(255,"+Math.round(80+60*ep)+",30,1)";
+    g.beginPath();g.arc(x-10,y-7,4.6,0,6.2832);g.arc(x+10,y-7,4.6,0,6.2832);g.fill();
+    if(Math.sin(now/110)>0.55)txt("🔥",x-26,y+22,15);
+    if(Math.cos(now/130)>0.6)txt("🔥",x+26,y+20,13);
+  }
+  function monDraw(now){
+    if(!MON||MON.state==="hidden")return;
+    if(MON.land)drawLavaMon(MON.x,MON.y,now);else txt(MON_E[MON.land],MON.x,MON.y,46);
+    if(MON.state==="roam"||MON.state==="chase"){
+      var pct=Math.max(0,MON.stam/MON.stamMax);
+      g.fillStyle="rgba(0,0,0,.4)";g.fillRect(MON.x-20,MON.y-40,40,6);
+      g.fillStyle=MON.land?"#ff6a3a":"#5ad66a";g.fillRect(MON.x-19,MON.y-39,38*pct,4);
+    }
+    if(MON.state==="lock"&&P[MON.target]){
+      var tp=P[MON.target],lc=MON.land?"rgba(255,90,30,.9)":"rgba(110,255,140,.9)";
+      var bk=Math.max(0,Math.min(1,MON.beamT/(MON.beamMax||0.3)));
+      var bx=MON.x+(tp.x-MON.x)*bk,by=MON.y+(tp.y-MON.y)*bk;
+      g.fillStyle=lc;g.beginPath();g.arc(MON.x-7,MON.y-8,3.5,0,6.2832);g.arc(MON.x+7,MON.y-8,3.5,0,6.2832);g.fill();
+      g.strokeStyle=lc;g.lineWidth=4;g.beginPath();g.moveTo(MON.x-7,MON.y-8);g.lineTo(bx,by);g.moveTo(MON.x+7,MON.y-8);g.lineTo(bx,by);g.stroke();
+      if(bk>0.8){g.fillStyle=lc;g.beginPath();g.arc(tp.x,tp.y,9*(1+0.3*Math.sin(now/40)),0,6.2832);g.fill()}
+    }
+  }
   function txt(t,x,y,sz){g.font=sz+"px system-ui,'Apple Color Emoji','Noto Color Emoji',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(t,x,y)}
   function draw(now){
     g.clearRect(0,0,W,H);
@@ -2251,7 +2393,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
       drawKid(p,i,now,crown.h===i);
       if(warnIdx>=0&&warnIdx!==i&&(!ai||i===1))sweat(p,now);
     });
-    evTop(now);
+    evTop(now);monDraw(now);
   }
   function loop(now){
     if(cur!=="crown")return;
@@ -2282,8 +2424,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
   document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
   var lastTouch=0;
   document.addEventListener("touchend",function(e){var t=Date.now();if(t-lastTouch<350)e.preventDefault();lastTouch=t},{passive:false});
-  var INTRO_AI3=["سباق التاج، 3 لاعبين","إنت البرتقالي 🟠. الأزرق 🔵 والأخضر 🟢 ذكاء اصطناعي. اسحب إصبعك بأي مكان على الشاشة لتتحرّك. خذ التاج وابقَ ماسكه 20 ثانية، وإذا لمسك حدا بياخده منك. وخذ كرة الطاقة ⚡ لتركض أسرع 3 ثواني. والباب البرتقالي عند البيت بياخدكم لعالم تاني: أرض بركان، ونيازك بتضرب من فوق. وإذا انضرب حامل التاج بيخسره. وإذا وقفت بمكانك أكتر من 0.2 ثانية بينزل عليك نيزك، فضلّك متحرّك!"];
-  var INTRO3=["سباق التاج، 3 لاعبين","الأول فوق وهو الأزرق 🔵، والثاني تحت عاليسار وهو البرتقالي 🟠، والثالث تحت عاليمين وهو الأخضر 🟢. كل واحد يسحب إصبعه بمنطقته ليحرّك شخصيته. خذ التاج وابقَ ماسكه 20 ثانية. إذا لمسك حدا وإنت ماسكه، بياخده منك. وخذ كرة الطاقة ⚡ لتركض أسرع 3 ثواني. والباب البرتقالي عند البيت بياخدكم لعالم تاني: أرض بركان، ونيازك بتضرب من فوق. وإذا انضرب حامل التاج بيخسره. وإذا وقفت بمكانك أكتر من 0.2 ثانية بينزل عليك نيزك، فضلّك متحرّك!"];
+  var INTRO_AI3=["سباق التاج، 3 لاعبين","إنت البرتقالي 🟠. الأزرق 🔵 والأخضر 🟢 ذكاء اصطناعي. اسحب إصبعك بأي مكان على الشاشة لتتحرّك. خذ التاج وابقَ ماسكه 20 ثانية، وإذا لمسك حدا بياخده منك. وخذ كرة الطاقة ⚡ لتركض أسرع 3 ثواني. والباب البرتقالي عند البيت بياخدكم لعالم تاني: أرض بركان، ونيازك بتضرب من فوق. وإذا انضرب حامل التاج بيخسره. وإذا وقفت بمكانك أكتر من 0.2 ثانية بينزل عليك نيزك، فضلّك متحرّك! وفي وحش طالع من كهف، إذا وقفت ساكن كتير بيشوفك ويطلق عليك ليزر من عينه قبل ما يلحقلك، وإذا مسكك بيجمّدك شوي!"];
+  var INTRO3=["سباق التاج، 3 لاعبين","الأول فوق وهو الأزرق 🔵، والثاني تحت عاليسار وهو البرتقالي 🟠، والثالث تحت عاليمين وهو الأخضر 🟢. كل واحد يسحب إصبعه بمنطقته ليحرّك شخصيته. خذ التاج وابقَ ماسكه 20 ثانية. إذا لمسك حدا وإنت ماسكه، بياخده منك. وخذ كرة الطاقة ⚡ لتركض أسرع 3 ثواني. والباب البرتقالي عند البيت بياخدكم لعالم تاني: أرض بركان، ونيازك بتضرب من فوق. وإذا انضرب حامل التاج بيخسره. وإذا وقفت بمكانك أكتر من 0.2 ثانية بينزل عليك نيزك، فضلّك متحرّك! وفي وحش طالع من كهف، إذا وقفت ساكن كتير بيشوفك ويطلق عليك ليزر من عينه قبل ما يلحقلك، وإذا مسكك بيجمّدك شوي!"];
   Array.prototype.forEach.call(document.querySelectorAll("[data-n]"),function(b){b.addEventListener("click",function(){
     np=+b.getAttribute("data-n");$("crown").classList.toggle("three",np===3);resetCrown();
     var I=ai?(np===3?INTRO_AI3:INTRO_AI.crown):(np===3?INTRO3:INTRO.crown);showCard(I[0],I[1],"ابدأ",true);
