@@ -3,6 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<script id="perf-resize-js">
+/* إضافة: تأخير بسيط لأحداث resize حتى ما يعيد رسم الخلفية عشرات المرات (شريط المتصفح بيطلقها كتير) */
+(function(){
+  try{
+    var T=window.EventTarget&&window.EventTarget.prototype;
+    if(!T)return;
+    var add=T.addEventListener,rem=T.removeEventListener,list=[];
+    T.addEventListener=function(type,fn,opt){
+      if(this===window&&type==="resize"&&typeof fn==="function"){
+        var self=this,tm=0,i;
+        for(i=0;i<list.length;i++){if(list[i][0]===fn)return}
+        var w=function(e){clearTimeout(tm);tm=setTimeout(function(){fn.call(self,e)},140)};
+        list.push([fn,w]);
+        return add.call(this,type,w,opt);
+      }
+      return add.call(this,type,fn,opt);
+    };
+    T.removeEventListener=function(type,fn,opt){
+      if(this===window&&type==="resize"){
+        var i;
+        for(i=0;i<list.length;i++){
+          if(list[i][0]===fn){var w=list[i][1];list.splice(i,1);return rem.call(this,type,w,opt)}
+        }
+      }
+      return rem.call(this,type,fn,opt);
+    };
+  }catch(e){}
+})();
+</script>
 <title>حلبة الأبطال</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1220">
@@ -3282,6 +3311,127 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
   window.addEventListener("load",function(){window.setTimeout(ask,1500)});
   document.addEventListener("visibilitychange",function(){if(!document.hidden){ask();tick()}});
   window.setInterval(tick,30000);
+})();
+</script>
+<script id="perf-fix-js">
+/* إضافة: تحسينات أداء لسباق التاج على الأجهزة الضعيفة. كلها فوق الكود الموجود بدون تعديله */
+(function(){
+  /* 1) ما نخلّي الجودة تضل مقفولة على 30 للأبد: كل فتحة للعبة بنقيس من جديد */
+  try{window.localStorage.removeItem("q:tier")}catch(e){}
+
+  /* 2) سقف أخف لدقة الرسم على الأجهزة اللي رامها 2GB أو أقل */
+  try{
+    var mem=navigator.deviceMemory||0;
+    var od=Object.getOwnPropertyDescriptor(window,"devicePixelRatio");
+    if(mem&&mem<=2&&od&&od.get&&od.configurable){
+      var bg=od.get;
+      Object.defineProperty(window,"devicePixelRatio",{configurable:true,get:function(){
+        var v=bg.call(window);
+        return v>1.25?1.25:v;
+      }});
+    }
+  }catch(e){}
+
+  /* 3) شريط النتيجة: ما نكتب بالـDOM إذا النص نفسه ما تغيّر (اللعبة بتكتبه كل فريم) */
+  function dedupe(id){
+    try{
+      var el=document.getElementById(id),d=Object.getOwnPropertyDescriptor(Node.prototype,"textContent");
+      if(!el||!d||!d.set||!d.get)return;
+      Object.defineProperty(el,"textContent",{configurable:true,
+        get:function(){return d.get.call(el)},
+        set:function(v){v=String(v);if(d.get.call(el)===v)return;d.set.call(el,v)}});
+    }catch(e){}
+  }
+  dedupe("hTt");dedupe("hBt");
+
+  /* 4) الإيموجي على كانفس سباق التاج: نرسمها مرة وحدة بصورة صغيرة وبعدين drawImage كل فريم */
+  try{
+    var CP=window.CanvasRenderingContext2D.prototype,orig=CP.fillText,cache={},cnt=0;
+    var isEmo=/[\u2600-\u27bf\ud83c-\ud83e]/;
+    CP.fillText=function(t,x,y,mw){
+      var c=this.canvas;
+      if(!c||c.id!=="cv"||typeof t!=="string"||t.length>4||mw!==undefined||!isEmo.test(t)||this.textAlign!=="center"||this.textBaseline!=="middle")return orig.apply(this,arguments);
+      try{
+        var m=/(\d+\.?\d*)px/.exec(this.font);
+        if(!m)return orig.apply(this,arguments);
+        var sz=Math.max(6,Math.round(+m[1])),cw=c.clientWidth||0;
+        if(!cw)return orig.apply(this,arguments);
+        var d=Math.round(c.width/cw*100)/100;
+        if(!(d>0))return orig.apply(this,arguments);
+        var key=t+"|"+sz+"|"+d,sp=cache[key];
+        if(!sp){
+          var px=Math.ceil(sz*1.7*d),sc=document.createElement("canvas");
+          sc.width=px;sc.height=px;
+          var cx=sc.getContext("2d");
+          cx.font=this.font.replace(m[0],(sz*d)+"px");
+          cx.textAlign="center";cx.textBaseline="middle";
+          cx.fillText(t,px/2,px/2);
+          if(cnt>150){cache={};cnt=0}
+          sp={c:sc,px:px};cache[key]=sp;cnt++;
+        }
+        var ds=sp.px/d;
+        this.drawImage(sp.c,x-ds/2,y-ds/2,ds,ds);
+      }catch(e){return orig.apply(this,arguments)}
+    };
+  }catch(e){}
+
+  /* 5) حلقة الرسم ما بتموت إذا صار خطأ مرة: بنكمّل الفريم الجاي، وبنسجّل آخر خطأ */
+  try{
+    var prevRAF=window.requestAnimationFrame,prevCAF=window.cancelAnimationFrame;
+    if(!prevRAF||!prevCAF)throw 0;
+    var calls=0,vid=1000000,vmap={};
+    var sched=function(cb,v,fails){
+      vmap[v]=prevRAF.call(window,function(ts){
+        delete vmap[v];
+        var before=calls,ok=true;
+        try{cb(ts)}catch(e){
+          ok=false;
+          try{window.localStorage.setItem("q:lasterr",String(e&&e.message)+" | "+String(e&&e.stack).slice(0,300))}catch(x){}
+          try{console.error(e)}catch(x2){}
+        }
+        if(ok)return;
+        if(calls===before&&fails<120)sched(cb,v,fails+1);
+      });
+    };
+    window.requestAnimationFrame=function(cb){var v=++vid;calls++;sched(cb,v,0);return v};
+    window.cancelAnimationFrame=function(id){
+      if(vmap[id]!==undefined){prevCAF.call(window,vmap[id]);delete vmap[id]}
+      else prevCAF.call(window,id);
+    };
+  }catch(e){}
+})();
+</script>
+<script id="autopause-js">
+/* إضافة: لما اللاعب يطلع من الصفحة (يروح لتطبيق تاني أو يقفل الشاشة) نوقف اللعبة ونعلّق الصوت.
+   بيرجع يكمّل بزر "كمّل" بدون ما يخسر */
+(function(){
+  var ctxs=[];
+  try{
+    var Orig=window.AudioContext||window.webkitAudioContext;
+    if(Orig){
+      var Wrap=function(){
+        var a=new Orig();
+        ctxs.push(a);
+        return a;
+      };
+      Wrap.prototype=Orig.prototype;
+      window.AudioContext=Wrap;
+      window.webkitAudioContext=Wrap;
+    }
+  }catch(e){}
+
+  function hideNow(){
+    try{
+      var h=document.getElementById("home");
+      if(h&&!h.hidden)h.click();
+    }catch(e){}
+    var i;
+    for(i=0;i<ctxs.length;i++){
+      try{if(ctxs[i].state==="running")ctxs[i].suspend()}catch(e2){}
+    }
+  }
+  document.addEventListener("visibilitychange",function(){if(document.hidden)hideNow()});
+  window.addEventListener("pagehide",hideNow);
 })();
 </script>
 </body>
