@@ -186,6 +186,22 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
 .qbtn{display:block;width:100%;font:inherit;font-weight:800;font-size:19px;min-height:48px;border:0;border-radius:14px;background:var(--ink);color:var(--panel);cursor:pointer;margin-top:10px;padding:0 10px}
 .qbtn.alt{background:transparent;color:var(--ink);border:2px solid var(--line);font-size:15px;min-height:42px}
 </style>
+<style id="newgame-css">
+#menu{background:#ffffff}
+#menu h1{color:#14213d}
+#menu .lead{color:#14213d}
+#menu .pick{color:#14213d}
+#menu .modes .m{color:#14213d;border-color:#c7cedb;background:rgba(20,33,61,.05)}
+#menu #install{color:#14213d}
+.newcat{margin-top:6px;padding-top:14px;border-top:2px dashed #d7dce5;display:grid;gap:8px}
+.newcat-h{margin:0;font-size:15px;font-weight:800;color:#8a92a3;text-align:center;letter-spacing:.3px}
+.gd{background:#0b2a45}
+#thief{background:#ffffff}
+#thiefBack{position:fixed;left:8px;top:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:8;width:44px;height:44px;border-radius:50%;border:2px solid #14213d;background:rgba(20,33,61,.06);color:#14213d;font-size:20px;cursor:pointer;padding:0}
+.eggwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+.egg{width:180px;height:230px;background:#ffffff;border:3px solid #e2e6ee;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;box-shadow:0 10px 30px rgba(20,33,61,.12)}
+.egg-note{margin:0;font-size:16px;font-weight:700;color:#8a92a3;text-align:center}
+</style>
 
 </head>
 <body>
@@ -197,6 +213,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     <button type="button" class="g ga" data-g="tug"><span class="gi">🪢</span><b>شدّ الحبل</b><small>اضغط بأسرع ما تقدر وشدّ خصمك لعندك.</small></button>
     <button type="button" class="g gb" data-g="crown"><span class="gi">👑</span><b>سباق التاج</b><small>امسك التاج 20 ثانية قبل خصمك.</small></button>
     <button type="button" class="g gc" data-g="ninja"><span class="gi">🥷</span><b>نينجا 3D</b><small>الكاميرا من ورا راسك. اضغط حركات اليد وصدّ النينجا الصغار.</small></button>
+    <div class="newcat">
+      <p class="newcat-h">✨ قسم جديد</p>
+      <button type="button" class="g gd" id="thiefBtn"><span class="gi">👮</span><b>شرطي وحرامي 3D</b><small>قريباً...</small></button>
+    </div>
     <p class="pick">طريقة اللعب:</p>
     <div class="modes" role="radiogroup" aria-label="طريقة اللعب">
       <button type="button" class="m on" data-m="friends" role="radio" aria-checked="true"><span>👥</span><small>مع الأصدقاء</small></button>
@@ -223,6 +243,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
   <div class="nhud"><span id="nHp"></span><span id="nSc"></span></div>
   <div id="lvmenu" hidden><h2>نينجا 3D</h2><p>اختر المرحلة</p><div class="lvg" id="lvg"></div><button type="button" id="lvBack">القائمة الرئيسية</button></div>
   <div class="npanel"><div class="recipes" id="recipes"></div><div class="tray" id="tray"></div><div class="seals" id="seals"></div></div>
+</section>
+
+<section class="view" id="thief">
+  <button type="button" id="thiefBack" aria-label="رجوع">➜</button>
+  <div class="eggwrap">
+    <div class="egg"></div>
+    <p class="egg-note">شرطي وحرامي 3D — جاري الإعداد 🚧</p>
+  </div>
 </section>
 
 <button type="button" id="home" aria-label="وقفة" hidden>☰</button>
@@ -3163,6 +3191,21 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     if(d!==lastD){lastD=d;fireResize()}
   });
   sync();setVis();
+})();
+</script>
+<script id="newgame-js">
+/* قسم جديد: شرطي وحرامي 3D — مجرد واجهة مبدئية (بيضة بيضاء) لحد ما نحدد طريقة اللعب بالتفصيل */
+(function(){
+  var menu=document.getElementById("menu"),thief=document.getElementById("thief"),btn=document.getElementById("thiefBtn"),back=document.getElementById("thiefBack");
+  if(!menu||!thief||!btn)return;
+  btn.addEventListener("click",function(){
+    menu.classList.remove("on");
+    thief.classList.add("on");
+  });
+  if(back)back.addEventListener("click",function(){
+    thief.classList.remove("on");
+    menu.classList.add("on");
+  });
 })();
 </script>
 </body>
