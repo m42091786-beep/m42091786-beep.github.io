@@ -201,11 +201,23 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
 .eggwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
 .egg{width:180px;height:230px;background:#ffffff;border:3px solid #e2e6ee;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;box-shadow:0 10px 30px rgba(20,33,61,.12)}
 .egg-note{margin:0;font-size:16px;font-weight:700;color:#8a92a3;text-align:center}
-.ge{background:#1d4ed8}
+.ge{background:#0a9bff}
+#menu .ga{background:#1f5cff}
+#menu .gb{background:#ff8a00}
+#menu .gc{background:#8b3dff}
 #police{background:#ffffff}
 #policeBack{position:fixed;left:8px;top:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:8;width:44px;height:44px;border-radius:50%;border:2px solid #14213d;background:rgba(20,33,61,.06);color:#14213d;font-size:20px;cursor:pointer;padding:0}
 #menu{justify-content:flex-start;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
 #menu .mwrap{margin:auto;flex:none}
+#menu .mwrap{position:relative;z-index:1}
+#menu{background-color:#6cc7ff;background-image:radial-gradient(circle at 100% 0,#ff5fa2 90px,rgba(255,95,162,0) 91px),radial-gradient(circle at 0 100%,#ffd23f 110px,rgba(255,210,63,0) 111px),radial-gradient(circle at 100% 72%,#7c5cff 55px,rgba(124,92,255,0) 56px),radial-gradient(circle at 0 38%,rgba(255,255,255,.45) 42px,rgba(255,255,255,0) 43px)}
+#menu::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;background-image:radial-gradient(circle at 25% 17%,#ffffff 5px,rgba(255,255,255,0) 6px),radial-gradient(circle at 83% 34%,#ffd23f 5px,rgba(255,210,63,0) 6px),radial-gradient(circle at 6% 62%,#ff5fa2 6px,rgba(255,95,162,0) 7px),radial-gradient(circle at 94% 20%,#ffffff 4px,rgba(255,255,255,0) 5px),radial-gradient(circle at 64% 4%,#ffd23f 5px,rgba(255,210,63,0) 6px);animation:qfl 5s ease-in-out infinite alternate}
+#menu::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;background-image:radial-gradient(circle at 12% 80%,#ffffff 5px,rgba(255,255,255,0) 6px),radial-gradient(circle at 88% 90%,#ffffff 4px,rgba(255,255,255,0) 5px),radial-gradient(circle at 50% 97%,#ff8a3d 24px,rgba(255,138,61,0) 25px),radial-gradient(circle at 40% 9%,#ff5fa2 5px,rgba(255,95,162,0) 6px),radial-gradient(circle at 72% 78%,#7c5cff 5px,rgba(124,92,255,0) 6px),radial-gradient(circle at 30% 45%,#ffffff 4px,rgba(255,255,255,0) 5px);animation:qfl 7s ease-in-out infinite alternate-reverse}
+@keyframes qfl{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){#menu::before,#menu::after{animation:none}}
+#menu .g{border:3px solid #ffffff;box-shadow:0 5px 0 rgba(20,33,61,.18)}
+#menu .modes .m{background:rgba(255,255,255,.88);border-color:#ffffff}
+#menu .modes .m.on{border-color:#facc15;background:#fff6c2;box-shadow:0 0 0 3px rgba(250,204,21,.6)}
 </style>
 
 </head>
@@ -3233,20 +3245,43 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
 })();
 </script>
 <script id="auto-update-js">
-/* تحديث تلقائي: إذا ظهرت رسالة التحديث وما حدّث اللاعب خلال 24 ساعة، بينزل التحديث لحاله حتى لو عم بيلعب */
+/* تحديث مؤجَّل: بينزل بالخلفية بس ما بيشتغل بمجرد فتح وسكر اللعبة. بيشتغل لما اللاعب يضغط "حدّث الآن"، أو بعد 24 ساعة من أول مرة انكشف فيها التحديث (حتى لو سكّر وفتح بين الوقتين) */
 (function(){
   if(!("serviceWorker" in navigator))return;
-  var had=!!navigator.serviceWorker.controller,t0=0,DAY=24*60*60*1000;
-  function tick(){
-    if(!t0)return;
-    if(Date.now()-t0>=DAY){window.location.reload()}
+  var DAY=24*60*60*1000,KEY="upd:t",mem=0,busy=false,pend=false,sw=navigator.serviceWorker;
+  function lg(){try{return +window.localStorage.getItem(KEY)||0}catch(e){return mem}}
+  function ls(v){mem=v;try{if(v)window.localStorage.setItem(KEY,String(v));else window.localStorage.removeItem(KEY)}catch(e){}}
+  function mark(){pend=true;if(!lg())ls(Date.now())}
+  function apply(){
+    if(busy)return;busy=true;
+    var done=false,c=sw.controller;
+    function go(){if(done)return;done=true;ls(0);window.location.reload()}
+    if(!c){go();return}
+    sw.addEventListener("message",function(e){if(e.data&&e.data.type==="applied")go()});
+    try{c.postMessage({type:"apply"})}catch(x){go();return}
+    window.setTimeout(go,3000);
   }
-  navigator.serviceWorker.addEventListener("controllerchange",function(){
-    if(!had||t0)return;
-    t0=Date.now();
-    window.setInterval(tick,30000);
+  function tick(){var t=lg();if(pend&&t&&Date.now()-t>=DAY)apply()}
+  function ask(){
+    try{sw.ready.then(function(reg){var c=sw.controller||reg.active;if(c)c.postMessage({type:"status"})}).catch(function(){})}catch(e){}
+  }
+  sw.addEventListener("message",function(e){
+    var d=e.data||{};
+    if(d.type==="pending"){mark();tick()}
+    else if(d.type==="status"){
+      if(d.pending){
+        mark();tick();
+        try{var ev=document.createEvent("Event");ev.initEvent("controllerchange",false,false);sw.dispatchEvent(ev)}catch(x){}
+      }else{pend=false;ls(0)}
+    }
   });
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)tick()});
+  document.addEventListener("click",function(e){
+    var t=e.target,b=(t&&t.closest)?t.closest("button"):t;
+    if(b&&b.textContent&&b.textContent.indexOf("حدّث الآن")>-1){e.preventDefault();e.stopPropagation();apply()}
+  },true);
+  window.addEventListener("load",function(){window.setTimeout(ask,1500)});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden){ask();tick()}});
+  window.setInterval(tick,30000);
 })();
 </script>
 </body>
