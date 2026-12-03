@@ -201,6 +201,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
 .eggwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
 .egg{width:180px;height:230px;background:#ffffff;border:3px solid #e2e6ee;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;box-shadow:0 10px 30px rgba(20,33,61,.12)}
 .egg-note{margin:0;font-size:16px;font-weight:700;color:#8a92a3;text-align:center}
+.ge{background:#1d4ed8}
+#police{background:#ffffff}
+#policeBack{position:fixed;left:8px;top:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:8;width:44px;height:44px;border-radius:50%;border:2px solid #14213d;background:rgba(20,33,61,.06);color:#14213d;font-size:20px;cursor:pointer;padding:0}
+#menu{justify-content:flex-start;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+#menu .mwrap{margin:auto;flex:none}
 </style>
 
 </head>
@@ -213,10 +218,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     <button type="button" class="g ga" data-g="tug"><span class="gi">🪢</span><b>شدّ الحبل</b><small>اضغط بأسرع ما تقدر وشدّ خصمك لعندك.</small></button>
     <button type="button" class="g gb" data-g="crown"><span class="gi">👑</span><b>سباق التاج</b><small>امسك التاج 20 ثانية قبل خصمك.</small></button>
     <button type="button" class="g gc" data-g="ninja"><span class="gi">🥷</span><b>نينجا 3D</b><small>الكاميرا من ورا راسك. اضغط حركات اليد وصدّ النينجا الصغار.</small></button>
-    <div class="newcat">
-      <p class="newcat-h">✨ قسم جديد</p>
-      <button type="button" class="g gd" id="thiefBtn"><span class="gi">👮</span><b>شرطي وحرامي 3D</b><small>قريباً...</small></button>
-    </div>
+    <button type="button" class="g ge" id="policeBtn"><span class="gi">👮</span><b>لعبة الشرطة</b><small>قريباً...</small></button>
     <p class="pick">طريقة اللعب:</p>
     <div class="modes" role="radiogroup" aria-label="طريقة اللعب">
       <button type="button" class="m on" data-m="friends" role="radio" aria-checked="true"><span>👥</span><small>مع الأصدقاء</small></button>
@@ -250,6 +252,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
   <div class="eggwrap">
     <div class="egg"></div>
     <p class="egg-note">شرطي وحرامي 3D — جاري الإعداد 🚧</p>
+  </div>
+</section>
+
+<section class="view" id="police">
+  <button type="button" id="policeBack" aria-label="رجوع">➜</button>
+  <div class="eggwrap">
+    <div class="egg"></div>
+    <p class="egg-note">لعبة الشرطة — جاري الإعداد 🚧</p>
   </div>
 </section>
 
@@ -3206,6 +3216,37 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     thief.classList.remove("on");
     menu.classList.add("on");
   });
+})();
+</script>
+<script id="police-js">
+(function(){
+  var menu=document.getElementById("menu"),pol=document.getElementById("police"),btn=document.getElementById("policeBtn"),back=document.getElementById("policeBack");
+  if(!menu||!pol||!btn)return;
+  btn.addEventListener("click",function(){
+    menu.classList.remove("on");
+    pol.classList.add("on");
+  });
+  if(back)back.addEventListener("click",function(){
+    pol.classList.remove("on");
+    menu.classList.add("on");
+  });
+})();
+</script>
+<script id="auto-update-js">
+/* تحديث تلقائي: إذا ظهرت رسالة التحديث وما حدّث اللاعب خلال 24 ساعة، بينزل التحديث لحاله حتى لو عم بيلعب */
+(function(){
+  if(!("serviceWorker" in navigator))return;
+  var had=!!navigator.serviceWorker.controller,t0=0,DAY=24*60*60*1000;
+  function tick(){
+    if(!t0)return;
+    if(Date.now()-t0>=DAY){window.location.reload()}
+  }
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(!had||t0)return;
+    t0=Date.now();
+    window.setInterval(tick,30000);
+  });
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)tick()});
 })();
 </script>
 </body>
