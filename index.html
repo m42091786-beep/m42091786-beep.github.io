@@ -2971,6 +2971,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     +'<div class="ql" style="left:100%"><b>120</b><small>عالي</small></div></div>'
     +'<div class="qmode" id="qmode"></div><div class="qfps" id="qfps"></div><div class="qnote" id="qnote"></div>'
     +'<button type="button" class="qbtn alt" id="qauto">رجّعها تلقائي</button>'
+    +'<button type="button" class="qbtn alt" id="qnotif">🔔 فعّل الإشعارات</button>'
     +'<button type="button" class="qbtn" id="qclose">تم</button></div>';
   var gear=document.createElement("button");gear.id="qgear";gear.type="button";gear.setAttribute("aria-label","الإعدادات");gear.innerHTML="\u2699\uFE0F";
   var badge=document.createElement("div");badge.id="qfpsb";
@@ -3009,6 +3010,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
   qs.addEventListener("pointercancel",function(){drag=false;sync()});
   autoBtn.addEventListener("click",function(){Q.setMode("auto");sync()});
   $("qclose").addEventListener("click",function(){panelOn=false;panel.classList.remove("on")});
+  var notifBtn=$("qnotif");
+  if(notifBtn){
+    notifBtn.addEventListener("click",function(){
+      if(!window.enableGameNotifications){notifBtn.textContent="غير متاح";return}
+      notifBtn.disabled=true;notifBtn.textContent="جارِ التفعيل...";
+      window.enableGameNotifications().then(function(msg){notifBtn.textContent=msg;notifBtn.disabled=false}).catch(function(){notifBtn.textContent="⚠️ صار خطأ";notifBtn.disabled=false});
+    });
+  }
   gear.addEventListener("pointerdown",function(e){e.stopPropagation()});
   gear.addEventListener("click",function(){
     panelOn=true;panel.classList.add("on");
@@ -6805,24 +6814,22 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
 <script>
-  var firebaseConfig = {
-    apiKey: "AIzaSyCuNJlatOr6DlnZzLKIHKJDMxKrU3btHS0",
-    authDomain: "halbat-al-abtal.firebaseapp.com",
-    projectId: "halbat-al-abtal",
-    storageBucket: "halbat-al-abtal.firebasestorage.app",
-    messagingSenderId: "573454238326",
-    appId: "1:573454238326:web:5968a9174977becd605557"
-  };
+  var firebaseConfig={apiKey:"AIzaSyCuNJlatOr6DlnZzLKIHKJDMxKrU3btHS0",authDomain:"halbat-al-abtal.firebaseapp.com",projectId:"halbat-al-abtal",storageBucket:"halbat-al-abtal.firebasestorage.app",messagingSenderId:"573454238326",appId:"1:573454238326:web:5968a9174977becd605557"};
   firebase.initializeApp(firebaseConfig);
-  var messaging = firebase.messaging();
-
-  Notification.requestPermission().then(function(permission) {
-    if (permission === 'granted') {
-      messaging.getToken({ vapidKey: 'BDwlnProxRa3J801QK2HDoAvoSjSh-eF9trC_qFfsU2x2nY-n2hp0gVWlZOaOeOic9YfscBhM7WLeiqasKKds2E' }).then(function(token) {
-        console.log('Device token:', token);
-      });
-    }
-  });
+  var __msg=null;try{__msg=firebase.messaging()}catch(e){__msg=null}
+  window.enableGameNotifications=function(){
+    return new Promise(function(resolve,reject){
+      if(!__msg){reject();return}
+      Notification.requestPermission().then(function(p){
+        if(p==="granted"){
+          __msg.getToken({vapidKey:"BDwlnProxRa3J801QK2HDoAvoSjSh-eF9trC_qFfsU2x2nY-n2hp0gVWlZOaOeOic9YfscBhM7WLeiqasKKds2E"}).then(function(t){
+            console.log("Device token:",t);resolve("✅ تم التفعيل")
+          }).catch(function(){reject()});
+        }else{resolve("🚫 تم الرفض")}
+      }).catch(function(){reject()});
+    });
+  };
 </script>
+
 </body>
 </html>
