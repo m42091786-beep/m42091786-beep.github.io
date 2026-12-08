@@ -6830,6 +6830,24 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     });
   };
 </script>
-
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
+<script>
+  var firebaseConfig={apiKey:"AIzaSyCuNJlatOr6DlnZzLKIHKJDMxKrU3btHS0",authDomain:"halbat-al-abtal.firebaseapp.com",projectId:"halbat-al-abtal",storageBucket:"halbat-al-abtal.firebasestorage.app",messagingSenderId:"573454238326",appId:"1:573454238326:web:5968a9174977becd605557"};
+  firebase.initializeApp(firebaseConfig);
+  var __msg=null;try{__msg=firebase.messaging()}catch(e){__msg=null}
+  window.enableGameNotifications=function(){
+    return new Promise(function(resolve,reject){
+      if(!__msg){reject();return}
+      Notification.requestPermission().then(function(p){
+        if(p==="granted"){
+          __msg.getToken({vapidKey:"BDwlnProxRa3J801QK2HDoAvoSjSh-eF9trC_qFfsU2x2nY-n2hp0gVWlZOaOeOic9YfscBhM7WLeiqasKKds2E"}).then(function(t){
+            console.log("Device token:",t);resolve("✅ تم التفعيل")
+          }).catch(function(){reject()});
+        }else{resolve("🚫 تم الرفض")}
+      }).catch(function(){reject()});
+    });
+  };
+</script>
 </body>
 </html>
