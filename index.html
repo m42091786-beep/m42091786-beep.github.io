@@ -2972,6 +2972,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     +'<div class="qmode" id="qmode"></div><div class="qfps" id="qfps"></div><div class="qnote" id="qnote"></div>'
     +'<button type="button" class="qbtn alt" id="qauto">رجّعها تلقائي</button>'
     +'<button type="button" class="qbtn alt" id="qnotif">🔔 فعّل الإشعارات</button>'
+    +'<div id="qtokenBox" style="display:none;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:10px;text-align:right">'
+    +'<div style="font-size:12px;opacity:.75;margin-bottom:4px">رمز الجهاز (دوسي مطولًا لتنسخيه):</div>'
+    +'<div id="qtokenText" style="font-size:11px;word-break:break-all;user-select:all;-webkit-user-select:all"></div></div>'
     +'<button type="button" class="qbtn" id="qclose">تم</button></div>';
   var gear=document.createElement("button");gear.id="qgear";gear.type="button";gear.setAttribute("aria-label","الإعدادات");gear.innerHTML="\u2699\uFE0F";
   var badge=document.createElement("div");badge.id="qfpsb";
@@ -3012,9 +3015,16 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
   $("qclose").addEventListener("click",function(){panelOn=false;panel.classList.remove("on")});
   var notifBtn=$("qnotif");
   if(notifBtn){
+    var tokenBox=$("qtokenBox"),tokenText=$("qtokenText");
+    function showTokenIfAny(){
+      if(window.__lastFcmToken && tokenBox && tokenText){
+        tokenText.textContent=window.__lastFcmToken;
+        tokenBox.style.display="block";
+      }
+    }
     function refreshNotifBtn(){
       if(!("Notification" in window)){notifBtn.textContent="⚠️ غير مدعوم بهالمتصفح";notifBtn.disabled=true;return}
-      if(Notification.permission==="granted"){notifBtn.textContent="✅ الإشعارات مفعّلة";notifBtn.disabled=false}
+      if(Notification.permission==="granted"){notifBtn.textContent="✅ الإشعارات مفعّلة";notifBtn.disabled=false;showTokenIfAny()}
       else if(Notification.permission==="denied"){notifBtn.textContent="🚫 مرفوضة، فعّلها من إعدادات التطبيق";notifBtn.disabled=false}
       else{notifBtn.textContent="🔔 فعّل الإشعارات";notifBtn.disabled=false}
     }
@@ -6863,6 +6873,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
         if(p==="granted"){
           __msg.getToken({vapidKey:"BDwlnProxRa3J801QK2HDoAvoSjSh-eF9trC_qFfsU2x2nY-n2hp0gVWlZOaOeOic9YfscBhM7WLeiqasKKds2E"}).then(function(t){
             console.log("Device token:",t);
+            window.__lastFcmToken=t;
+            if(window.__refreshNotifBtn)window.__refreshNotifBtn();
             if(__db){
               try{
                 __db.collection("devices").doc(__deviceId()).set({
