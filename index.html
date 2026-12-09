@@ -3012,16 +3012,29 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
   $("qclose").addEventListener("click",function(){panelOn=false;panel.classList.remove("on")});
   var notifBtn=$("qnotif");
   if(notifBtn){
+    function refreshNotifBtn(){
+      if(!("Notification" in window)){notifBtn.textContent="⚠️ غير مدعوم بهالمتصفح";notifBtn.disabled=true;return}
+      if(Notification.permission==="granted"){notifBtn.textContent="✅ الإشعارات مفعّلة";notifBtn.disabled=false}
+      else if(Notification.permission==="denied"){notifBtn.textContent="🚫 مرفوضة، فعّلها من إعدادات التطبيق";notifBtn.disabled=false}
+      else{notifBtn.textContent="🔔 فعّل الإشعارات";notifBtn.disabled=false}
+    }
+    window.__refreshNotifBtn=refreshNotifBtn;
+    refreshNotifBtn();
     notifBtn.addEventListener("click",function(){
-      if(!window.enableGameNotifications){notifBtn.textContent="غير متاح";return}
+      if(Notification.permission==="denied"){
+        notifBtn.textContent="روح إعدادات الموبايل > التطبيقات > حلبة الأبطال > الإشعارات وفعّلها يدوي";
+        return;
+      }
+      if(!window.enableGameNotifications){notifBtn.textContent="غير متاح، جرب بعد شوي";return}
       notifBtn.disabled=true;notifBtn.textContent="جارِ التفعيل...";
-      window.enableGameNotifications().then(function(msg){notifBtn.textContent=msg;notifBtn.disabled=false}).catch(function(){notifBtn.textContent="⚠️ صار خطأ";notifBtn.disabled=false});
+      window.enableGameNotifications().then(function(msg){refreshNotifBtn()}).catch(function(){notifBtn.textContent="⚠️ صار خطأ، جرب تاني";notifBtn.disabled=false});
     });
   }
   gear.addEventListener("pointerdown",function(e){e.stopPropagation()});
   gear.addEventListener("click",function(){
     panelOn=true;panel.classList.add("on");
     fpsEl.textContent="";sync();startLoop();
+    if(window.__refreshNotifBtn)window.__refreshNotifBtn();
   });
 
   /* الزر بيختفي أثناء اللعب والعدّ التنازلي، ورقم الإطارات بيظهر مكانه */
@@ -6813,41 +6826,64 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
 </script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script>
   var firebaseConfig={apiKey:"AIzaSyCuNJlatOr6DlnZzLKIHKJDMxKrU3btHS0",authDomain:"halbat-al-abtal.firebaseapp.com",projectId:"halbat-al-abtal",storageBucket:"halbat-al-abtal.firebasestorage.app",messagingSenderId:"573454238326",appId:"1:573454238326:web:5968a9174977becd605557"};
   firebase.initializeApp(firebaseConfig);
   var __msg=null;try{__msg=firebase.messaging()}catch(e){__msg=null}
+  var __db=null;try{__db=firebase.firestore()}catch(e){__db=null}
+
+  /* معرّف ثابت لهالجهاز، نولّده مرة وحدة ونخزّنه محليًا */
+  function __deviceId(){
+    try{
+      var id=localStorage.getItem("habtal_device_id");
+      if(!id){
+        id="dev-"+Date.now()+"-"+Math.random().toString(36).slice(2,10);
+        localStorage.setItem("habtal_device_id",id);
+      }
+      return id;
+    }catch(e){return "dev-unknown"}
+  }
+
+  /* كل ما اللاعب يفتح اللعبة، منسجّل "آخر ظهور" بغض النظر عن الإشعارات، عشان نقدر نحسب الغياب */
+  function __touchLastSeen(){
+    if(!__db)return;
+    try{
+      __db.collection("devices").doc(__deviceId()).set({
+        lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+      },{merge:true});
+    }catch(e){}
+  }
+  __touchLastSeen();
+
   window.enableGameNotifications=function(){
     return new Promise(function(resolve,reject){
       if(!__msg){reject();return}
       Notification.requestPermission().then(function(p){
         if(p==="granted"){
           __msg.getToken({vapidKey:"BDwlnProxRa3J801QK2HDoAvoSjSh-eF9trC_qFfsU2x2nY-n2hp0gVWlZOaOeOic9YfscBhM7WLeiqasKKds2E"}).then(function(t){
-            console.log("Device token:",t);resolve("✅ تم التفعيل")
+            console.log("Device token:",t);
+            if(__db){
+              try{
+                __db.collection("devices").doc(__deviceId()).set({
+                  token:t,
+                  notifStatus:"granted",
+                  lastSeen:firebase.firestore.FieldValue.serverTimestamp()
+                },{merge:true});
+              }catch(e){}
+            }
+            resolve("✅ تم التفعيل")
           }).catch(function(){reject()});
-        }else{resolve("🚫 تم الرفض")}
+        }else{
+          if(__db){
+            try{__db.collection("devices").doc(__deviceId()).set({notifStatus:"denied"},{merge:true})}catch(e){}
+          }
+          resolve("🚫 تم الرفض")
+        }
       }).catch(function(){reject()});
     });
   };
 </script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
-<script>
-  var firebaseConfig={apiKey:"AIzaSyCuNJlatOr6DlnZzLKIHKJDMxKrU3btHS0",authDomain:"halbat-al-abtal.firebaseapp.com",projectId:"halbat-al-abtal",storageBucket:"halbat-al-abtal.firebasestorage.app",messagingSenderId:"573454238326",appId:"1:573454238326:web:5968a9174977becd605557"};
-  firebase.initializeApp(firebaseConfig);
-  var __msg=null;try{__msg=firebase.messaging()}catch(e){__msg=null}
-  window.enableGameNotifications=function(){
-    return new Promise(function(resolve,reject){
-      if(!__msg){reject();return}
-      Notification.requestPermission().then(function(p){
-        if(p==="granted"){
-          __msg.getToken({vapidKey:"BDwlnProxRa3J801QK2HDoAvoSjSh-eF9trC_qFfsU2x2nY-n2hp0gVWlZOaOeOic9YfscBhM7WLeiqasKKds2E"}).then(function(t){
-            console.log("Device token:",t);resolve("✅ تم التفعيل")
-          }).catch(function(){reject()});
-        }else{resolve("🚫 تم الرفض")}
-      }).catch(function(){reject()});
-    });
-  };
-</script>
+
 </body>
 </html>
