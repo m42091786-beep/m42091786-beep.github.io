@@ -1,6 +1,6 @@
 /* bump V when you change index.html so phones pick up the new version */
 /* التحديث بينزل بالخلفية بس ما بيشتغل لحاله: النسخة الفعّالة بتضل مسجّلة بـ games-meta لحد ما الصفحة تطلب "apply" */
-var V="games-v21",FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"],META="games-meta",KEY="__active";
+var V="games-v22",FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"],META="games-meta",KEY="__active";
 function getActive(){return caches.open(META).then(function(c){return c.match(KEY)}).then(function(r){return r?r.text():null}).catch(function(){return null})}
 function setActive(n){return caches.open(META).then(function(c){return c.put(KEY,new Response(n))})}
 function cleanup(keep){return caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==keep&&x!==V&&x!==META}).map(function(x){return caches.delete(x)}))})}
