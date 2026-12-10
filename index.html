@@ -2971,10 +2971,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     +'<div class="ql" style="left:100%"><b>120</b><small>عالي</small></div></div>'
     +'<div class="qmode" id="qmode"></div><div class="qfps" id="qfps"></div><div class="qnote" id="qnote"></div>'
     +'<button type="button" class="qbtn alt" id="qauto">رجّعها تلقائي</button>'
-    +'<button type="button" class="qbtn alt" id="qnotif">🔔 فعّل الإشعارات</button>'
-    +'<div id="qtokenBox" style="display:none;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:10px;text-align:right">'
-    +'<div style="font-size:12px;opacity:.75;margin-bottom:4px">رمز الجهاز (دوسي مطولًا لتنسخيه):</div>'
-    +'<div id="qtokenText" style="font-size:11px;word-break:break-all;user-select:all;-webkit-user-select:all"></div></div>'
     +'<button type="button" class="qbtn" id="qclose">تم</button></div>';
   var gear=document.createElement("button");gear.id="qgear";gear.type="button";gear.setAttribute("aria-label","الإعدادات");gear.innerHTML="\u2699\uFE0F";
   var badge=document.createElement("div");badge.id="qfpsb";
@@ -3013,38 +3009,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
   qs.addEventListener("pointercancel",function(){drag=false;sync()});
   autoBtn.addEventListener("click",function(){Q.setMode("auto");sync()});
   $("qclose").addEventListener("click",function(){panelOn=false;panel.classList.remove("on")});
-  var notifBtn=$("qnotif");
-  if(notifBtn){
-    var tokenBox=$("qtokenBox"),tokenText=$("qtokenText");
-    function showTokenIfAny(){
-      if(window.__lastFcmToken && tokenBox && tokenText){
-        tokenText.textContent=window.__lastFcmToken;
-        tokenBox.style.display="block";
-      }
-    }
-    function refreshNotifBtn(){
-      if(!("Notification" in window)){notifBtn.textContent="⚠️ غير مدعوم بهالمتصفح";notifBtn.disabled=true;return}
-      if(Notification.permission==="granted"){notifBtn.textContent="✅ الإشعارات مفعّلة";notifBtn.disabled=false;showTokenIfAny()}
-      else if(Notification.permission==="denied"){notifBtn.textContent="🚫 مرفوضة، فعّلها من إعدادات التطبيق";notifBtn.disabled=false}
-      else{notifBtn.textContent="🔔 فعّل الإشعارات";notifBtn.disabled=false}
-    }
-    window.__refreshNotifBtn=refreshNotifBtn;
-    refreshNotifBtn();
-    notifBtn.addEventListener("click",function(){
-      if(Notification.permission==="denied"){
-        notifBtn.textContent="روح إعدادات الموبايل > التطبيقات > حلبة الأبطال > الإشعارات وفعّلها يدوي";
-        return;
-      }
-      if(!window.enableGameNotifications){notifBtn.textContent="غير متاح، جرب بعد شوي";return}
-      notifBtn.disabled=true;notifBtn.textContent="جارِ التفعيل...";
-      window.enableGameNotifications().then(function(msg){refreshNotifBtn()}).catch(function(){notifBtn.textContent="⚠️ صار خطأ، جرب تاني";notifBtn.disabled=false});
-    });
-  }
   gear.addEventListener("pointerdown",function(e){e.stopPropagation()});
   gear.addEventListener("click",function(){
     panelOn=true;panel.classList.add("on");
     fpsEl.textContent="";sync();startLoop();
-    if(window.__refreshNotifBtn)window.__refreshNotifBtn();
   });
 
   /* الزر بيختفي أثناء اللعب والعدّ التنازلي، ورقم الإطارات بيظهر مكانه */
@@ -6077,10 +6045,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
 #wbCross.on{background:#ffd24a;-webkit-transform:scale(2);transform:scale(2)}
 #wbToast{position:absolute;left:50%;bottom:22px;max-width:72%;padding:8px 14px;border-radius:12px;background:rgba(18,14,12,.8);color:#f6efe4;font-size:14px;font-weight:700;line-height:1.5;text-align:center;opacity:0;pointer-events:none;-webkit-transform:translateX(-50%);transform:translateX(-50%);-webkit-transition:opacity .25s;transition:opacity .25s}
 #wbToast.on{opacity:1}
-#wbRun.dn,#wbAct.dn{background:rgba(18,14,12,.88)}
+#wbRun.dn,#wbAct.dn,#wbJump.dn{background:rgba(18,14,12,.88)}
 #wbAct{right:18px;bottom:24px;width:80px;height:80px;border:2px solid #e8833a;color:#ffe2cc;font-size:15px;box-shadow:0 0 0 3px rgba(232,131,58,.18)}
 #wbRun{right:40px;bottom:118px;width:62px;height:62px;border:1.5px solid #6fb5ff;color:#cfe6ff;font-size:13px}
-#wbRun svg{width:27px;height:auto}
+#wbJump{right:110px;bottom:34px;width:62px;height:62px;border:1.5px solid #8fd19e;color:#d6f2dc;font-size:13px}
+#wbRun svg,#wbJump svg{width:27px;height:auto}
 #wbAct svg{width:32px;height:auto}
 #wbOv,#wbLoad{display:none;position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(10,8,7,.74);-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
 #wbLoad{background:#15181c}
@@ -6099,9 +6068,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
    +'<button type="button" id="wbPause" class="hu" aria-label="وقفة"><svg width="40" height="40" viewBox="0 0 40 40"><rect x="14" y="12" width="4" height="16" rx="1" fill="#f2efe9"/><rect x="22" y="12" width="4" height="16" rx="1" fill="#f2efe9"/></svg></button>'
    +'<div id="wbCross"></div><div id="wbToast"></div>'
    +'<button type="button" id="wbRun" class="hb hu"><svg width="22" height="18" viewBox="0 0 22 18"><polyline points="11,3 18,9 11,15" fill="none" stroke="#6fb5ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="2" y1="6" x2="8" y2="6" stroke="#6fb5ff" stroke-width="2" stroke-linecap="round"/><line x1="2" y1="12" x2="8" y2="12" stroke="#6fb5ff" stroke-width="2" stroke-linecap="round"/></svg>ركض</button>'
+   +'<button type="button" id="wbJump" class="hb hu"><svg width="22" height="18" viewBox="0 0 22 18"><polyline points="4,12 11,5 18,12" fill="none" stroke="#8fd19e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>قفز</button>'
    +'<button type="button" id="wbAct" class="hb hu"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#e8833a" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#e8833a"/></svg>فعل</button>'
    +'<div id="wbOv" class="hu"><div class="hdcard"><h2>وقفة</h2><button type="button" class="pri" id="wbResume">كمّل</button><button type="button" id="wbExit">القائمة الرئيسية</button></div></div>'
-   +'<div id="wbLoad" class="hu"><div class="hdcard"><h2>جاري تجهيز الورشة...</h2></div></div>';
+   +'<div id="wbLoad" class="hu"><div class="hdcard"><h2>جاري تجهيز الورشة...</h2><button type="button" id="wbCancel">إلغاء</button></div></div>';
   thief.appendChild(wrap);
   var fpsEl=document.createElement("div");fpsEl.id="wbFps";thief.appendChild(fpsEl);
   var mc=document.getElementById("wbMc"),mg=mc.getContext("2d"),toastEl=document.getElementById("wbToast"),ov=document.getElementById("wbOv"),loadEl=document.getElementById("wbLoad"),cross=document.getElementById("wbCross");
@@ -6109,12 +6079,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
 
   /* ===== الحالة ===== */
   var engine=null,scene=null,cam=null,lampL1=null,lampL2=null,bulbMats=[];
+  var doorLeaf=null,doorMat=null,doorOpen=true,doorFullH=0;
   var running=false,paused=false,lastT=0,frame=0,fcnt=0,ft0=0,lastF=0,lowN=0,qcap=1.25,sc=1,tT=0,clock=0;
   var P={x:0,z:-4.6,yaw:0,pit:0,jy:0,vy:0,bob:0};
   var mvx=0,mvy=0,runOn=false,bobv=0,rot=false,iw=0;
   var mats={},groups={},mi=0,seed=21;
   var X0=-6,X1=6,Z0=-5.5,Z1=5.5,Y1=4.2;
-  var CX0=-2.5,CX1=2.5,CZ0=-2.5,CZ1=2.5;
+  var CX0=-1,CX1=1,CZ0=-1,CZ1=1;
   var DOORX0=-1.8,DOORX1=1.8,DOORY=2.9,HATX0=-0.9,HATX1=0.9;
   var OBS=[],HOT=[];
   var cfail=0,safeOn=false,safeF=0,ceOrig=null,lite=false,lightsOn=true;
@@ -6402,7 +6373,20 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     bx(DOORX1-DOORX0+0.1,0.12,0.12,0,DOORY+0.03,Z1-0.03,"#c7cdd6");
     bx(0.14,DOORY,0.12,DOORX0,DOORY/2,Z1-0.03,"#c7cdd6");
     bx(0.14,DOORY,0.12,DOORX1,DOORY/2,Z1-0.03,"#c7cdd6");
-    for(i=0;i<6;i++)bx(DOORX1-DOORX0-0.1,0.12,0.05,0,DOORY-0.1-i*0.16,Z1-0.04,i%2?"#d8dde4":"#c2c8d1");
+    /* باب الورشة الرولّر: مجسّم مستقل (مش داخل دمج mergeAll) حتى نقدر نحرّكه بانيميشن Babylon.js،
+       بيسكّر الفتحة وقت اللاعب بعيد، وبيتفتح/يلتفّ لفوق جوه العتبة وقت يقرب منها */
+    doorFullH=DOORY-0.05;
+    doorMat=TM(mkTex(64,128,function(c,w,h){
+      var i,n=10;
+      for(i=0;i<n;i++){c.fillStyle=i%2?"#d8dde4":"#c2c8d1";c.fillRect(0,i*h/n,w,h/n)}
+      c.strokeStyle="rgba(20,22,26,.4)";c.lineWidth=2;
+      for(i=0;i<=n;i++){c.beginPath();c.moveTo(0,i*h/n);c.lineTo(w,i*h/n);c.stroke()}
+    }));
+    doorLeaf=B.MeshBuilder.CreateBox("doorLeaf",{width:DOORX1-DOORX0-0.08,height:doorFullH,depth:0.06},scene);
+    doorLeaf.position=new B.Vector3(0,doorFullH/2,Z1-0.05);
+    doorLeaf.material=doorMat;doorLeaf.receiveShadows=false;
+    try{doorLeaf.setPivotPoint(new B.Vector3(0,doorFullH/2,0))}catch(ePv){}
+    doorLeaf.scaling.y=1;
     pl(3.6,2.9,0,1.4,Z1+0.6,0,PI,TM(mkTex(32,24,function(c,w,h){var g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,"#dfeeff");g.addColorStop(1,"#aacdfa");c.fillStyle=g;c.fillRect(0,0,w,h)}),"#9fc3f0"),1,1);
     pl(2.6,0.9,0,3.2,Z1-0.012,0,PI,signM,1,1);
 
@@ -6456,9 +6440,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     for(i=0;i<4;i++)tcy(0.1,0.1,0.06,X1-0.65+(i%2?0.24:-0.24),0.05,-1.8+(i<2?-0.18:0.18),M("#17181a"),PI/2);
     bx(0.1,0.1,0.06,X1-0.65-0.26,0.6,-1.95,"#d9b63c");bx(0.1,0.1,0.06,X1-0.65-0.26,0.6,-1.65,"#d9b63c");
 
-    tcy(0.46,0.46,1.3,X1-0.7,0.46,0.4,compM,0,PI/2);
-    tcy(0.12,0.12,0.5,X1-0.7,0.08,0.05,M("#17181a"),PI/2);tcy(0.12,0.12,0.5,X1-0.7,0.08,0.75,M("#17181a"),PI/2);
-    tbx(0.3,0.32,0.3,X1-0.7,0.95,0.4,compM);tcy(0.05,0.05,0.22,X1-0.82,1.2,0.4,M("#2a2d33"),0,0.3);
+    /* ضاغط الهواء (المولدة الصغيرة) انشال: مكانه الروبوت الحديدي (buildMech) */
 
     bx(0.14,0.22,0.1,X1-0.08,1.1,1.7,"#c43a2e");tcy(0.18,0.18,0.3,X1-0.08,1.33,1.7,M("#c43a2e"));
     bx(0.2,0.04,0.14,X1-0.1,0.95,1.7,"#2a2d33");
@@ -6469,6 +6451,42 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     tcy(0.5,0.54,0.8,X1-1.5,0.4,3.7,M("#2e6fb0"));
     bx(0.8,0.5,0.55,X1-0.7,0.4,5.0,"#8b929b");bx(0.7,0.04,0.45,X1-0.7,0.66,5.0,"#5c636c");
     bx(0.06,0.3,0.06,X1-0.3,0.65,5.0,"#5c636c");bx(0.1,0.04,0.04,X1-0.3,0.82,5.0,"#8c8f96");
+
+    /* ===== تفاصيل إضافية بالحلقة الوسطى حول المربع الفارغ: المربع صار صغيراً (2×2م تقريباً قدّ اللاعب)
+       فصار في مجال محرَّر حول حوافه. كل مجموعة جديدة تابعة لفئتها (سيارات/ميكانيكا/قطع غيار) وبقيت
+       بمنطقتها هي بعيداً عن المربع الأوسط وعن مناطق الفئات التانية، ما تتقاطع ولا توحدة معهن ===== */
+
+    /* سيارة ثالثة قيد الإصلاح (منطقة السيارات، غرب-وسط) */
+    bx(1.7,0.4,0.78,-2.4,0.42,-2.7,"#c0432e");
+    bx(1.0,0.32,0.7,-2.5,0.74,-2.7,"#c0432e");
+    tcy(0.4,0.4,0.2,-3.1,0.4,-3.12,M("#17181a"),Math.PI/2);tcy(0.4,0.4,0.2,-3.1,0.4,-2.28,M("#17181a"),Math.PI/2);
+    bx(0.16,0.44,0.16,-1.75,0.22,-3.12,"#c43a2e");bx(0.16,0.44,0.16,-1.75,0.22,-2.28,"#c43a2e");
+    tcy(0.4,0.4,0.16,-1.55,0.2,-3.0,M("#17181a"));tcy(0.4,0.4,0.16,-1.55,0.2,-2.4,M("#17181a"));
+    tbx(0.45,0.05,0.3,-1.5,0.1,-2.7,toolboxM);
+    bx(0.4,0.02,0.3,-1.8,0.015,-2.7,"#15181c");
+
+    /* ونش تحريك محرّك (منطقة الميكانيكا، شرق-وسط) */
+    bx(1.5,0.08,0.5,2.4,0.08,2.0,"#d9342c");
+    tcy(0.12,0.12,0.1,1.75,0.06,1.78,M("#17181a"),Math.PI/2);tcy(0.12,0.12,0.1,3.05,0.06,1.78,M("#17181a"),Math.PI/2);
+    tcy(0.12,0.12,0.1,1.75,0.06,2.22,M("#17181a"),Math.PI/2);tcy(0.12,0.12,0.1,3.05,0.06,2.22,M("#17181a"),Math.PI/2);
+    bx(0.12,1.5,0.12,1.85,0.75,2.0,"#c43a2e");
+    bx(1.5,0.1,0.1,2.55,1.45,2.0,"#c43a2e",0,-0.22);
+    tcy(0.03,0.03,0.55,3.25,1.12,2.0,M("#2a2d33"));
+    tbx(0.5,0.45,0.45,3.25,0.8,2.0,compM);
+    bx(0.5,0.02,0.4,3.25,0.1,2.0,"#15181c");
+
+    /* صندوق قطع غيار وتكديس إطارات إضافي (منطقة قطع الغيار، شمال غرب-وسط) */
+    bx(0.55,0.42,0.45,-2.3,0.21,2.6,"#8a5a38");
+    bx(0.58,0.04,0.48,-2.3,0.43,2.6,"#6b4328");
+    bx(0.12,0.16,0.12,-2.45,0.53,2.5,rgb(220,70,60));bx(0.12,0.16,0.12,-2.25,0.53,2.55,rgb(90,190,110));bx(0.12,0.16,0.12,-2.32,0.53,2.72,rgb(230,140,40));
+    tcy(0.5,0.5,0.18,-2.85,0.26,2.65,M("#17181a"));tcy(0.5,0.5,0.18,-2.85,0.26,2.25,M("#17181a"));
+
+    /* خزانة أدوات متنقلة ثانية + كرسي صغير (منطقة الأدوات، جنوب شرق-وسط) */
+    tbx(0.5,0.9,0.4,2.3,0.45,-3.0,shelfM);
+    bx(0.46,0.02,0.02,2.3,0.25,-2.79,"#15181c");bx(0.46,0.02,0.02,2.3,0.5,-2.79,"#15181c");bx(0.46,0.02,0.02,2.3,0.75,-2.79,"#15181c");
+    bx(0.08,0.03,0.03,2.45,0.25,-2.78,"#d9b63c");bx(0.08,0.03,0.03,2.45,0.5,-2.78,"#d9b63c");bx(0.08,0.03,0.03,2.45,0.75,-2.78,"#d9b63c");
+    tbx(0.46,0.04,0.36,2.3,0.92,-3.0,toolboxM);
+    cy(0.22,0.22,0.42,2.85,0.21,-3.3,"#2a2d33");
 
     /* ===== سقف: جسور فولاذية + إضاءة فلورسنت معلّقة + سكّة ونش بالسلسلة فوق الرافعتين ===== */
     for(i=0;i<3;i+=2)bx(X1-X0-0.4,0.16,0.18,0,Y1-0.22,-3+i*3,"#3a4049");
@@ -6492,8 +6510,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
       [X0,X0+2.3,-2.4,-0.3],[X0,X0+2.3,0.5,2.6],
       [X0,X0+1.9,2.8,4.0],[X0+0.3,X0+1.5,4.2,5.3],
       [X1-1.5,X1,-5.0,-3.6],[X1-1.1,X1,-2.3,-1.3],
-      [X1-1.2,X1,-0.2,0.95],[X1-0.3,X1,1.2,2.2],
-      [X1-1.5,X1,2.6,3.9],[X1-1.5,X1,4.3,5.5]
+      [X1-0.3,X1,1.2,2.2],
+      [X1-1.5,X1,2.6,3.9],[X1-1.5,X1,4.3,5.5],
+      [-3.35,-1.25,-3.35,-2.05],[1.6,3.6,1.6,2.4],
+      [-3.15,-1.95,1.95,2.95],[2.0,3.0,-3.45,-2.75]
     ];
     HOT=[
       {x:X0+0.5,y:0.8,z:-4.5,r:1.6,t:"خزانة العدة: مفاتيح ومفكّات ومعدات صيانة مرتّبة."},
@@ -6504,11 +6524,19 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
       {x:X0+0.9,y:0.6,z:4.9,r:1.6,t:"تكديس إطارات احتياطية."},
       {x:X1-0.9,y:0.9,z:-4.3,r:1.8,t:"مكتب صغير: شوي أوراق وفواتير وشاشة قديمة."},
       {x:X1-0.65,y:0.6,z:-1.8,r:1.6,t:"عربة عدة متحركة، فيها أدوات صغيرة مرتّبة بأدراجها."},
-      {x:X1-0.7,y:0.9,z:0.4,r:1.8,t:"ضاغط هواء: بيشغّل عدة الهواء المضغوط بالورشة."},
       {x:X1-0.08,y:1.1,z:1.7,r:1.4,t:"طفاية حريق، لازم تضل بمكانها دايماً."},
       {x:X1-0.9,y:0.6,z:3.7,r:1.8,t:"براميل زيت المحرك والسوائل."},
-      {x:X1-0.7,y:0.6,z:5.0,r:1.6,t:"حوض غسيل القطع الميكانيكية."}
+      {x:X1-0.7,y:0.6,z:5.0,r:1.6,t:"حوض غسيل القطع الميكانيكية."},
+      {x:-2.4,y:0.8,z:-2.7,r:1.8,t:"سيارة قيد الإصلاح: شالوا عجلاتها الأمامية وحطّوها عحوامل."},
+      {x:2.4,y:0.9,z:2.0,r:1.8,t:"ونش تحريك المحرك: يساعد برفع المحرك وتنزيله بأمان وقت التصليح."},
+      {x:-2.3,y:0.4,z:2.6,r:1.4,t:"صندوق قطع غيار وزيوت، وتكديس إطارات احتياطية جانبي."},
+      {x:2.3,y:0.6,z:-3.0,r:1.4,t:"خزانة أدوات متنقلة ثانية، مرتّبة بأدراجها وفيها كرسي صغير."}
     ];
+    try{buildMech()}catch(eMech){
+      mechOk=false;try{console.error(eMech)}catch(xm){}
+      try{if(mechRoot)mechRoot.dispose()}catch(xm2){}
+      mechRoot=null;
+    }
   }
 
   function buildLift(x,z,carHex){
@@ -6540,28 +6568,708 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     toast(lightsOn?"ولّعت لمبات السقف.":"طفّيت لمبات السقف.");
   }
 
+  /* ===== باب الورشة الآلي: بيفتح وقت اللاعب يقرب وبيسكّر وقت يبعد (انيميشن Babylon.js) ===== */
+  function setDoor(open,instant){
+    if(doorOpen===open&&!instant)return;
+    doorOpen=open;
+    if(!doorLeaf)return;
+    var toV=open?0.06:1;
+    if(instant){doorLeaf.scaling.y=toV;return}
+    try{
+      scene.stopAnimation(doorLeaf);
+      var an=new B.Animation("doorAnim","scaling.y",30,B.Animation.ANIMATIONTYPE_FLOAT,B.Animation.ANIMATIONLOOPMODE_CONSTANT);
+      an.setKeys([{frame:0,value:doorLeaf.scaling.y},{frame:18,value:toV}]);
+      doorLeaf.animations=[an];
+      scene.beginAnimation(doorLeaf,0,18,false);
+    }catch(eAn){doorLeaf.scaling.y=toV}
+  }
+  function updateDoor(){
+    var dz=Z1-P.z,nearX=Math.abs(P.x)<3.2;
+    if(!doorOpen&&dz<3.0&&nearX)setDoor(true);
+    else if(doorOpen&&(dz>3.8||!nearX))setDoor(false);
+  }
+
+  /* ===== إضافة: الروبوت الحديدي (Mech Suit) مكان ضاغط الهواء (المولدة الصغيرة) على الحيط الشرقي =====
+     مبني بالكامل بـ Babylon.js 4.2 (نفس المكتبة المحمّلة للورشة): جسم أزرق معدني بتفاصيل فضية، قمرة جوّا الصدر
+     بباب بيفتح ويسكّر، دخول وخروج، ومشي بحركة مفاصل متناسقة. ما انعمل نسخة تانية للّعبة، ولا انحذف شي غير الضاغط. ===== */
+  var mechRoot=null,mechBody=null,mechTorso=null,mechDoorP=null,mechHead=null,mHaloCore=null;
+  var mHipL=null,mHipR=null,mKnL=null,mKnR=null,mAnL=null,mAnR=null,mShL=null,mShR=null,mElL=null,mElR=null;
+  var mBody=null,mGlow=null,mGlass=null,mHalo=null,mLB=null,mLG=null,mLK=null;
+  var mechMode=0,mtype=0,mtm=0,mechObs=null,mechObsL=null,mechObsR=null,mechHot=null,mechHint=false,mechOk=false;
+  var mechX=4.5,mechZ=0.4,mechYaw=-1.5708,mechY=0,mechVx=0,mechVz=0,gait=0,mclock=0,doorF=0,doorT=0;
+  var mcx=0,mcamY=1.6,mcz=0,mcyaw=0,mcpit=0,mS={x0:0,z0:0,yaw0:0,pit0:0,dy:0,dy2:0,sx:0,sz:0};
+  var mHudV=null,mHudT=null,mAura=null,mAuraM=null,mechWorn=false,mechWornPending=false;
+  var MS=0.55;/* حجم الروبوت: على قد اللاعب تقريباً (حوالي 2م) */
+  var MC={b:[0.16,0.43,0.93],s:[0.86,0.89,0.94],d:[0.2,0.22,0.27],t:[0.12,0.17,0.28],y:[1,0.78,0.24]};
+
+  /* واجهة داخل الروبوت: توهّج أزرق على الأطراف + سطر تلميح */
+  (function(){
+    var st=document.createElement("style");
+    st.id="wb-mech-css";
+    st.appendChild(document.createTextNode(
+      "#wbMechV,#wbMechT{display:none;position:absolute;pointer-events:none}"
+     +"#wbMechV.on,#wbMechT.on{display:block}"
+     +"#wbMechV{top:0;right:0;bottom:0;left:0;background:-webkit-radial-gradient(center,ellipse cover,rgba(0,0,0,0) 55%,rgba(30,110,255,.30) 100%);background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(30,110,255,.30) 100%)}"
+     +"#wbMechT{top:12px;left:50%;padding:5px 14px;border-radius:12px;border:1.5px solid #6fb5ff;background:rgba(10,24,48,.72);color:#cfe6ff;font-size:13px;font-weight:700;line-height:1.4;white-space:nowrap;-webkit-transform:translateX(-50%);transform:translateX(-50%)}"
+    ));
+    document.head.appendChild(st);
+    mHudV=document.createElement("div");mHudV.id="wbMechV";
+    wrap.insertBefore(mHudV,wrap.firstChild);
+    mHudT=document.createElement("div");mHudT.id="wbMechT";
+    mHudT.textContent="داخل الروبوت \u2022 زر الفعل: نزول";
+    wrap.appendChild(mHudT);
+  })();
+  function hudOn(){if(mHudV)mHudV.className="on";if(mHudT)mHudT.className="on"}
+  function hudOff(){if(mHudV)mHudV.className="";if(mHudT)mHudT.className=""}
+
+  function msm(x){x=lim(x,0,1);return x*x*(3-2*x)}
+  function wrapA(a){while(a>3.14159265)a-=6.2831853;while(a<-3.14159265)a+=6.2831853;return a}
+
+  /* نسيج رمادي فاتح (خطوط ألواح + براغي + لمعة)، بيتلوّن بألوان الرؤوس فيطلع أزرق/فضي/غامق بخامة وحدة */
+  function drawMechTex(c,w,h){
+    var g=c.createLinearGradient(0,0,0,h),hg=c.createLinearGradient(0,0,w,0),i,y;
+    g.addColorStop(0,"#ffffff");g.addColorStop(0.5,"#e4e9f1");g.addColorStop(1,"#b4bccb");
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+    hg.addColorStop(0,"rgba(255,255,255,0)");hg.addColorStop(0.3,"rgba(255,255,255,.5)");hg.addColorStop(0.45,"rgba(255,255,255,0)");hg.addColorStop(1,"rgba(0,0,40,.14)");
+    c.fillStyle=hg;c.fillRect(0,0,w,h);
+    c.strokeStyle="rgba(60,70,95,.16)";c.lineWidth=1;
+    for(i=0;i<16;i++){y=(i+0.5)*h/16;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
+    c.strokeStyle="rgba(30,38,60,.85)";c.lineWidth=7;c.strokeRect(3,3,w-6,h-6);
+    c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=2;c.strokeRect(12,12,w-24,h-24);
+    c.strokeStyle="rgba(30,38,60,.4)";c.lineWidth=3;c.beginPath();c.moveTo(12,h*0.64);c.lineTo(w-12,h*0.64);c.stroke();
+    c.fillStyle="rgba(40,48,72,.9)";
+    for(i=0;i<4;i++){c.beginPath();c.arc(i%2?w-22:22,i<2?22:h-22,4,0,6.2832);c.fill()}
+  }
+
+  function drawAura(c,w,h){
+    var g=c.createRadialGradient(w/2,h/2,w*0.2,w/2,h/2,w*0.5),i,a,r=w*0.44;
+    c.clearRect(0,0,w,h);
+    g.addColorStop(0,"rgba(255,215,120,0)");g.addColorStop(0.75,"rgba(255,215,120,.35)");g.addColorStop(0.92,"rgba(120,190,255,.9)");g.addColorStop(1,"rgba(120,190,255,0)");
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+    c.strokeStyle="rgba(255,225,140,.95)";c.lineWidth=3;
+    c.beginPath();c.arc(w/2,h/2,r*0.74,0,6.2832);c.stroke();
+    for(i=0;i<12;i++){a=i*0.5236;c.beginPath();c.moveTo(w/2+Math.sin(a)*r*0.74,h/2+Math.cos(a)*r*0.74);c.lineTo(w/2+Math.sin(a)*r*0.96,h/2+Math.cos(a)*r*0.96);c.stroke()}
+  }
+
+  /* أدوات بناء أجزاء الروبوت: كل جزء بينبني بإطاره المحلي وبيندمج بمجسّم واحد (جسم + توهّج + زجاج) */
+  function mBegin(){mLB=[];mLG=[];mLK=[]}
+  function mPlace(o,x,y,z,rx,ry,rz){
+    o.position=new B.Vector3(x,y,z);
+    if(rx)o.rotation.x=rx;if(ry)o.rotation.y=ry;if(rz)o.rotation.z=rz;
+  }
+  function mCol(o,c){
+    var n=o.getTotalVertices(),a=new Array(n*4),i;
+    for(i=0;i<n;i++){a[i*4]=c[0];a[i*4+1]=c[1];a[i*4+2]=c[2];a[i*4+3]=1}
+    o.setVerticesData(B.VertexBuffer.ColorKind,a);
+  }
+  function mAdd(o,k){
+    if(k==="g")mLG.push(o);
+    else if(k==="k")mLK.push(o);
+    else{mCol(o,MC[k]);mLB.push(o)}
+  }
+  function mbx(k,w,h,d,x,y,z,rx,ry,rz){
+    var o=B.MeshBuilder.CreateBox("mbx",{width:w,height:h,depth:d},scene);
+    mPlace(o,x,y,z,rx,ry,rz);mAdd(o,k);return o;
+  }
+  function mcy(k,dt,db,h,x,y,z,rx,ry,rz){
+    var o=B.MeshBuilder.CreateCylinder("mcamY",{height:h,diameterTop:dt,diameterBottom:db,tessellation:10},scene);
+    mPlace(o,x,y,z,rx,ry,rz);mAdd(o,k);return o;
+  }
+  function msp(k,d,x,y,z,sx,sy,sz){
+    var o=B.MeshBuilder.CreateSphere("msp",{diameter:d,segments:8},scene);
+    mPlace(o,x,y,z);
+    if(sx)o.scaling=new B.Vector3(sx,sy,sz);
+    mAdd(o,k);return o;
+  }
+  function mMerge(list,mat,pivot){
+    var mm=null,i;
+    if(!list.length)return;
+    if(list.length>1){try{mm=B.Mesh.MergeMeshes(list,true,true)}catch(e){mm=null}}
+    if(mm){mm.material=mat;mm.parent=pivot;mm.isPickable=false;mm.receiveShadows=false;return}
+    for(i=0;i<list.length;i++){list[i].material=mat;list[i].parent=pivot;list[i].isPickable=false;list[i].receiveShadows=false}
+  }
+  function mEnd(pivot){
+    mMerge(mLB,mBody,pivot);mMerge(mLG,mGlow,pivot);mMerge(mLK,mGlass,pivot);
+    mLB=null;mLG=null;mLK=null;
+  }
+  function mNode(name,parent,x,y,z){
+    var n=new B.TransformNode(name,scene);
+    n.parent=parent;n.position=new B.Vector3(x,y,z);return n;
+  }
+  function mLeg(sx){
+    var hip=mNode("mhip",mechBody,sx*0.5,1.8,0),kn=mNode("mkn",hip,0,-0.72,0),an=mNode("man",kn,0,-0.78,0);
+    mBegin();
+    mcy("d",0.4,0.4,0.5,0,0,0,0,0,Math.PI/2);
+    mcy("b",0.46,0.38,0.62,0,-0.37,0);
+    mbx("b",0.4,0.46,0.1,0,-0.34,0.22);
+    mbx("s",0.05,0.3,0.02,0,-0.34,0.275);
+    msp("d",0.36,0,-0.72,0);
+    mEnd(hip);
+    mBegin();
+    mcy("b",0.4,0.3,0.68,0,-0.4,0);
+    mbx("s",0.38,0.2,0.14,0,-0.03,0.19);
+    mbx("y",0.28,0.44,0.07,0,-0.4,0.18);
+    mbx("b",0.3,0.4,0.2,0,-0.3,-0.2);
+    msp("d",0.3,0,-0.78,0);
+    msp("g",0.1,0,-0.04,0.28);
+    mEnd(kn);
+    mBegin();
+    mbx("d",0.62,0.18,0.95,0,-0.21,0.14);
+    mbx("b",0.58,0.14,0.55,0,-0.11,0.18);
+    mbx("b",0.54,0.1,0.3,0,-0.17,0.52);
+    mbx("s",0.5,0.04,0.12,0,-0.03,0.4);
+    mbx("d",0.5,0.2,0.2,0,-0.2,-0.28);
+    mcy("s",0.34,0.34,0.1,0,-0.02,0);
+    mEnd(an);
+    return {hip:hip,kn:kn,an:an};
+  }
+  function mArm(sx){
+    var sh=mNode("msh",mechTorso,sx*1.06,2.85,0),el=mNode("mel",sh,0,-0.62,0);
+    mBegin();
+    msp("b",0.64,sx*0.04,0.06,0,1,0.85,1);
+    msp("y",0.22,sx*0.04,0.34,0);
+    mcy("y",0,0.16,0.34,sx*0.2,0.42,0,0,0,-sx*0.55);
+    mcy("y",0,0.14,0.28,sx*0.12,0.34,0.26,0.55);
+    mcy("y",0,0.14,0.28,sx*0.12,0.34,-0.26,-0.55);
+    msp("g",0.1,sx*0.04,0.06,0.31);
+    mcy("b",0.32,0.27,0.5,0,-0.33,0);
+    mcy("s",0.36,0.36,0.07,0,-0.18,0);
+    msp("d",0.3,0,-0.62,0);
+    mEnd(sh);
+    mBegin();
+    mcy("b",0.38,0.32,0.56,0,-0.34,0);
+    mbx("y",0.24,0.36,0.07,0,-0.3,0.2);
+    mbx("g",0.04,0.26,0.02,0,-0.3,0.245);
+    mcy("s",0.36,0.36,0.07,0,-0.64,0);
+    mbx("d",0.32,0.28,0.34,0,-0.78,0.02);
+    mbx("b",0.34,0.1,0.36,0,-0.68,0.02);
+    mEnd(el);
+    return {sh:sh,el:el};
+  }
+
+  function buildMech(){
+    var lg,ar,hl;
+    mechOk=false;mechRoot=null;mechMode=0;mtype=0;mechVx=0;mechVz=0;mechY=0;gait=0;mclock=0;doorF=0;doorT=0;mechHint=false;
+    mBody=new B.StandardMaterial("mmb"+(mi++),scene);
+    mBody.diffuseTexture=mkTex(256,256,drawMechTex);
+    mBody.specularColor=new B.Color3(0.55,0.62,0.8);mBody.specularPower=44;
+    mBody.emissiveColor=new B.Color3(0.1,0.11,0.14);
+    mGlow=new B.StandardMaterial("mmg"+(mi++),scene);
+    mGlow.diffuseColor=new B.Color3(0,0,0);mGlow.specularColor=new B.Color3(0,0,0);
+    mGlow.emissiveColor=new B.Color3(0.3,0.72,1);mGlow.disableLighting=true;
+    mGlass=new B.StandardMaterial("mmk"+(mi++),scene);
+    mGlass.diffuseColor=new B.Color3(0.3,0.6,0.95);mGlass.specularColor=new B.Color3(1,1,1);mGlass.specularPower=96;
+    mGlass.emissiveColor=new B.Color3(0.05,0.16,0.3);mGlass.alpha=0.3;mGlass.backFaceCulling=false;
+    mHalo=new B.StandardMaterial("mmh"+(mi++),scene);
+    mHalo.diffuseColor=new B.Color3(0,0,0);mHalo.specularColor=new B.Color3(0,0,0);
+    mHalo.emissiveColor=new B.Color3(0.2,0.55,1);mHalo.disableLighting=true;mHalo.backFaceCulling=false;
+    mHalo.alpha=0.28;mHalo.alphaMode=B.Engine.ALPHA_ADD;
+
+    /* إذا انركن الروبوت قريب من مدخل الورشة (الباب الرولّر أو فتحة التهوية) برجّعه لمكانه الأصلي، حتى اللاعب ما يطلع جواته */
+    if(!mechWorn&&Math.abs(mechX)<2.2&&Math.abs(mechZ)>2.8){mechX=4.5;mechZ=0.4;mechYaw=-1.5708}
+    mechRoot=new B.TransformNode("mechRoot",scene);
+    mechBody=mNode("mechBody",mechRoot,0,0,0);
+    mechTorso=mNode("mechTorso",mechBody,0,0,0);
+
+    /* الحوض */
+    mBegin();
+    mbx("d",1.3,0.3,0.8,0,1.82,0);
+    mbx("y",1.36,0.08,0.86,0,1.99,0);
+    mbx("b",0.62,0.34,0.1,0,1.7,0.43);
+    mbx("g",0.36,0.04,0.02,0,1.7,0.49);
+    mbx("b",0.16,0.42,0.62,-0.74,1.8,0);mbx("b",0.16,0.42,0.62,0.74,1.8,0);
+    mbx("d",0.5,0.3,0.3,0,1.76,-0.5);
+    mEnd(mechBody);
+
+    /* الجذع + القمرة جوّا الصدر */
+    mBegin();
+    mbx("b",1.5,0.06,1.05,0,3.02,0);mbx("b",1.5,0.06,1.05,0,2.03,0);
+    mbx("b",1.5,1.03,0.06,0,2.525,-0.49);
+    mbx("b",0.06,1.03,1.05,-0.715,2.525,0);mbx("b",0.06,1.03,1.05,0.715,2.525,0);
+    mbx("b",0.35,1.03,0.06,-0.575,2.525,0.49);mbx("b",0.35,1.03,0.06,0.575,2.525,0.49);
+    mbx("b",0.8,0.39,0.06,0,2.205,0.49);
+    mbx("b",0.34,0.4,0.12,-0.575,2.74,0.55);mbx("b",0.34,0.4,0.12,0.575,2.74,0.55);
+    mbx("y",0.34,0.05,0.14,-0.575,2.96,0.55);mbx("y",0.34,0.05,0.14,0.575,2.96,0.55);
+    mbx("y",0.9,0.07,0.16,0,3.07,0.45);
+    mcy("s",0.36,0.36,0.04,0,2.205,0.525,Math.PI/2);
+    mcy("g",0.24,0.24,0.05,0,2.205,0.54,Math.PI/2);
+    mbx("s",0.04,0.3,0.4,-0.762,2.5,0);mbx("s",0.04,0.3,0.4,0.762,2.5,0);
+    mbx("b",0.9,0.8,0.3,0,2.6,-0.68);
+    mcy("d",0.26,0.3,0.55,-0.27,2.95,-0.7);mcy("d",0.26,0.3,0.55,0.27,2.95,-0.7);
+    mcy("g",0.2,0.2,0.03,-0.27,3.24,-0.7);mcy("g",0.2,0.2,0.03,0.27,3.24,-0.7);
+    mbx("t",0.5,0.12,0.5,0,2.2,-0.12);mbx("t",0.5,0.62,0.1,0,2.52,-0.37);mbx("t",0.3,0.18,0.08,0,2.92,-0.39);
+    mbx("d",0.88,0.1,0.28,0,2.55,0.33);
+    mbx("g",0.22,0.1,0.02,-0.26,2.66,0.27,-0.6);mbx("g",0.22,0.1,0.02,0.26,2.66,0.27,-0.6);mbx("g",0.14,0.08,0.02,0,2.64,0.28,-0.6);
+    mcy("d",0.04,0.04,0.34,-0.4,2.4,0.05);mcy("d",0.04,0.04,0.34,0.4,2.4,0.05);
+    msp("g",0.08,-0.4,2.6,0.05);msp("g",0.08,0.4,2.6,0.05);
+    mbx("g",0.5,0.02,0.04,0,2.96,0.2);
+    mbx("d",1.3,0.04,0.9,0,2.08,0);
+    /* أجنحة + حلقة ذهبية + رموز مضيئة (الشكل الأسطوري) */
+    mbx("b",0.12,1.0,0.5,-0.62,3.05,-0.82,0,0,0.5);mbx("b",0.12,1.0,0.5,0.62,3.05,-0.82,0,0,-0.5);
+    mbx("y",0.05,1.06,0.1,-0.7,3.08,-1.07,0,0,0.5);mbx("y",0.05,1.06,0.1,0.7,3.08,-1.07,0,0,-0.5);
+    mbx("g",0.03,0.8,0.04,-0.6,3.05,-1.1,0,0,0.5);mbx("g",0.03,0.8,0.04,0.6,3.05,-1.1,0,0,-0.5);
+    mbx("b",0.1,0.7,0.4,-0.95,2.75,-0.8,0,0,0.95);mbx("b",0.1,0.7,0.4,0.95,2.75,-0.8,0,0,-0.95);
+    mbx("y",0.04,0.74,0.08,-1.02,2.8,-1.0,0,0,0.95);mbx("y",0.04,0.74,0.08,1.02,2.8,-1.0,0,0,-0.95);
+    mcy("y",0.48,0.48,0.03,0,2.205,0.512,Math.PI/2);
+    mbx("g",0.5,0.025,0.02,0,2.07,0.525);mbx("g",0.3,0.025,0.02,0,2.12,0.525);
+    mbx("y",0.05,0.3,0.06,-0.3,2.215,0.525);mbx("y",0.05,0.3,0.06,0.3,2.215,0.525);
+    mEnd(mechTorso);
+
+    /* باب القمرة: مفصّلة عاليسار، بتنفتح لبرّا */
+    mechDoorP=mNode("mechDoorP",mechTorso,-0.395,2.7,0.495);
+    mBegin();
+    mbx("s",0.79,0.05,0.07,0.395,0.265,0);mbx("s",0.79,0.05,0.07,0.395,-0.265,0);
+    mbx("s",0.05,0.58,0.07,0.025,0,0);mbx("s",0.05,0.58,0.07,0.765,0,0);
+    mbx("k",0.7,0.48,0.02,0.395,0,0);
+    mbx("g",0.02,0.4,0.02,0.765,0,0.045);
+    mcy("d",0.07,0.07,0.16,0,0.18,0);mcy("d",0.07,0.07,0.16,0,-0.18,0);
+    mEnd(mechDoorP);
+
+    /* الراس */
+    mechHead=mNode("mechHead",mechTorso,0,3.08,0.02);
+    mBegin();
+    mcy("d",0.3,0.34,0.16,0,0,0);
+    mbx("b",0.64,0.4,0.56,0,0.22,0);
+    mbx("d",0.5,0.2,0.1,0,0.24,0.28);
+    mbx("g",0.15,0.07,0.04,-0.12,0.25,0.335);mbx("g",0.15,0.07,0.04,0.12,0.25,0.335);
+    mbx("s",0.12,0.12,0.42,0,0.46,-0.02);
+    mbx("s",0.34,0.07,0.1,0,0.06,0.3);
+    mcy("s",0.16,0.16,0.16,-0.4,0.2,0,0,0,Math.PI/2);mcy("s",0.16,0.16,0.16,0.4,0.2,0,0,0,Math.PI/2);
+    mcy("d",0.025,0.025,0.16,0.26,0.54,-0.12);msp("g",0.07,0.26,0.64,-0.12);
+    mcy("y",0,0.1,0.36,-0.22,0.64,-0.02,0,0,0.45);mcy("y",0,0.1,0.36,0.22,0.64,-0.02,0,0,-0.45);
+    mbx("y",0.06,0.3,0.34,0,0.66,-0.05);
+    mEnd(mechHead);
+
+    /* هالات التوهّج (إضاءة زرقاء على الصدر والعيون) */
+    mHaloCore=B.MeshBuilder.CreateSphere("mhc",{diameter:1,segments:8},scene);
+    mHaloCore.parent=mechTorso;mHaloCore.position=new B.Vector3(0,2.205,0.57);
+    mHaloCore.scaling=new B.Vector3(0.7,0.7,0.35);mHaloCore.material=mHalo;mHaloCore.isPickable=false;
+    hl=B.MeshBuilder.CreateSphere("mhe",{diameter:1,segments:8},scene);
+    hl.parent=mechHead;hl.position=new B.Vector3(0,0.25,0.35);
+    hl.scaling=new B.Vector3(0.5,0.14,0.14);hl.material=mHalo;hl.isPickable=false;
+
+    lg=mLeg(-1);mHipL=lg.hip;mKnL=lg.kn;mAnL=lg.an;
+    lg=mLeg(1);mHipR=lg.hip;mKnR=lg.kn;mAnR=lg.an;
+    ar=mArm(-1);mShL=ar.sh;mElL=ar.el;
+    ar=mArm(1);mShR=ar.sh;mElR=ar.el;
+    mElL.rotation.x=-0.2;mElR.rotation.x=-0.2;
+
+    mechRoot.position=new B.Vector3(mechX,0,mechZ);
+    mechRoot.rotation.y=mechYaw;
+    mechRoot.scaling=new B.Vector3(MS,MS,MS);
+    /* هالة ذهبية-زرقاء بتدور تحت رجليه */
+    mAuraM=new B.StandardMaterial("mma"+(mi++),scene);
+    mAuraM.diffuseTexture=mkTex(128,128,drawAura);mAuraM.diffuseTexture.hasAlpha=true;mAuraM.useAlphaFromDiffuseTexture=true;
+    mAuraM.diffuseColor=new B.Color3(0,0,0);mAuraM.specularColor=new B.Color3(0,0,0);
+    mAuraM.emissiveColor=new B.Color3(1,0.85,0.45);mAuraM.disableLighting=true;mAuraM.backFaceCulling=false;
+    mAuraM.alphaMode=B.Engine.ALPHA_ADD;
+    mAura=B.MeshBuilder.CreateGround("mau",{width:2.6,height:2.6},scene);
+    mAura.parent=mechRoot;mAura.position=new B.Vector3(0,0.03,0);mAura.material=mAuraM;mAura.isPickable=false;
+
+    mechObs=[0,0,0,0];mechObsL=[0,0,0,0];mechObsR=[0,0,0,0];OBS.push(mechObs);OBS.push(mechObsL);OBS.push(mechObsR);
+    mechHot={x:0,y:2.0,z:0,r:1.9,fn:mechInteract,t:"روبوت حديدي ضخم."};HOT.push(mechHot);
+    mechSetObs();mechSetHot();
+    hudOff();
+    mechOk=true;
+    mechWornPending=mechWorn;
+  }
+
+  /* ===== تصادم ونقطة تفاعل الروبوت وهو واقف ===== */
+  /* التصادم وهو واقف: مربع للجسم + مربّعين صغار للذراعين (أدقّ من مستطيل واحد كبير لما يكون مايل) */
+  function mechSetObs(){
+    var sn,cs,ax,az,hc=0.8*MS,ha=0.3*MS;
+    if(!mechObs)return;
+    sn=Math.sin(mechYaw);cs=Math.cos(mechYaw);ax=cs*1.06*MS;az=-sn*1.06*MS;
+    mechObs[0]=mechX-hc;mechObs[1]=mechX+hc;mechObs[2]=mechZ-hc;mechObs[3]=mechZ+hc;
+    mechObsL[0]=mechX-ax-ha;mechObsL[1]=mechX-ax+ha;mechObsL[2]=mechZ-az-ha;mechObsL[3]=mechZ-az+ha;
+    mechObsR[0]=mechX+ax-ha;mechObsR[1]=mechX+ax+ha;mechObsR[2]=mechZ+az-ha;mechObsR[3]=mechZ+az+ha;
+  }
+  function mechFarObs(){
+    var a=[mechObs,mechObsL,mechObsR],i;
+    for(i=0;i<3;i++){if(a[i]){a[i][0]=90;a[i][1]=91;a[i][2]=90;a[i][3]=91}}
+  }
+  /* مكان نزول فاضي: قدّام الباب أول، وإذا مسدود بيجرّب جهات تانية بعيدة شوي */
+  function mechFindStage(){
+    var offs=[0,0.7,-0.7,1.3,-1.3,2.0,-2.0],ds=[0.95,1.15,1.4,1.8,2.3],i,j,a,sx,sz;
+    for(j=0;j<ds.length;j++){
+      for(i=0;i<offs.length;i++){
+        a=mechYaw+offs[i];sx=mechX+Math.sin(a)*ds[j];sz=mechZ+Math.cos(a)*ds[j];
+        if(!hit(sx,sz)){mS.sx=sx;mS.sz=sz;return true}
+      }
+    }
+    return false;
+  }
+  function mechSetHot(){
+    if(!mechHot)return;
+    mechHot.x=mechX+Math.sin(mechYaw)*0.7;mechHot.z=mechZ+Math.cos(mechYaw)*0.7;mechHot.y=1.4;mechHot.r=1.7;
+  }
+  /* الروبوت على قد اللاعب: نفس تصادم اللاعب بالضبط، فبيمرّ من كل الأبواب والفتحات */
+  function mechHit(x,z){return hit(x,z)}
+  function eyeAt(dist){return 1.6+(2.78*MS-1.6)*msm((0.85-dist)/0.55)}
+
+  /* ===== دخول وخروج ===== */
+  function mechInteract(){if(mechMode===0)mechEnter()}
+  function mechEnter(){
+    if(mechMode!==0||!mechOk)return;
+    if(P.jy!==0||P.vy!==0){toast("استنى لين تنزل عالأرض.");return}
+    mechMode=1;mtype=1;mtm=0;
+    mS.x0=P.x;mS.z0=P.z;mS.yaw0=P.yaw;mS.pit0=lim(P.pit,-0.6,0.6);
+    mS.dy=wrapA(mechYaw+3.14159265-P.yaw);
+    mechVx=0;mechVz=0;mvx=0;mvy=0;runOn=false;bobv=0;
+    mechFarObs();mechHot.r=0.01;
+    doorT=1;
+    toast("انفتح باب القمرة...");
+  }
+  function mechExit(){
+    if(mechMode!==2)return;
+    if(mechY>0.001||P.vy!==0){toast("استنى لين ينزل الروبوت عالأرض.");return}
+    if(Math.abs(mechVx)+Math.abs(mechVz)>0.3){toast("وقّف الروبوت أول، وبعدين انزل.");return}
+    mechSetObs();
+    if(!mechFindStage()){mechFarObs();toast("ما في مجال تنزل حوالين الروبوت، حرّكه لمكان أوسع.");return}
+    mS.dy2=wrapA(Math.atan2(mechX-mS.sx,mechZ-mS.sz)-mechYaw);mS.pit0=mcpit;
+    mechMode=1;mtype=2;mtm=0;
+    mechVx=0;mechVz=0;mvx=0;mvy=0;runOn=false;
+    hudOff();
+    doorT=1;
+    toast("عم تنزل من الروبوت...");
+  }
+  function mechFinishEnter(){
+    mechMode=2;mtype=0;mechWorn=true;
+    P.yaw=mechYaw;P.pit=0;P.x=mechX;P.z=mechZ;P.vy=0;P.jy=0;
+    mvx=0;mvy=0;
+    hudOn();
+    toast("لبست الروبوت: امشي وفوت على كل الأماكن، وزر الفعل للنزول منه.");
+  }
+  function mechFinishExit(){
+    mechMode=0;mtype=0;mechWorn=false;
+    P.x=mS.sx;P.z=mS.sz;P.yaw=mechYaw+mS.dy2;P.pit=0.12;P.jy=0;P.vy=0;
+    mechVx=0;mechVz=0;mvx=0;mvy=0;bobv=0;doorT=0;
+    mechSetObs();mechSetHot();
+    toast("نزلت من الروبوت. قرّب من صدره وكبّس زر الفعل لتدخل مرة تانية.");
+  }
+  function mechTrans(dt){
+    var sn,cs,u,a,dd,dx,dz,x,z,yaw,pit,eye;
+    mtm+=dt;
+    sn=Math.sin(mechYaw);cs=Math.cos(mechYaw);
+    if(mtype===1){
+      if(mtm<0.9){
+        u=msm(mtm/0.9);
+        dx=mechX+sn*0.85;dz=mechZ+cs*0.85;
+        x=mS.x0+(dx-mS.x0)*u;z=mS.z0+(dz-mS.z0)*u;
+        yaw=mS.yaw0+mS.dy*u;pit=mS.pit0+(0.2-mS.pit0)*u;eye=1.6;
+      }else if(mtm<2.1){
+        u=(mtm-0.9)/1.2;
+        dd=0.85*(1-msm(u));
+        x=mechX+sn*dd;z=mechZ+cs*dd;
+        a=msm((u-0.4)/0.6);
+        yaw=mS.yaw0+mS.dy+3.14159265*a;pit=0.2*(1-msm(u));eye=eyeAt(dd);
+      }else{
+        x=mechX;z=mechZ;yaw=mS.yaw0+mS.dy+3.14159265;pit=0;eye=eyeAt(0);
+        doorT=0;
+        if(mtm>=2.8){mechFinishEnter();return}
+      }
+    }else{
+      if(mtm<0.7){
+        x=mechX;z=mechZ;yaw=mechYaw;pit=mS.pit0*(1-msm(mtm/0.7));eye=eyeAt(0);
+      }else if(mtm<1.5){
+        u=(mtm-0.7)/0.8;
+        dd=0.85*msm(u);
+        x=mechX+sn*dd;z=mechZ+cs*dd;yaw=mechYaw;pit=0;eye=eyeAt(dd);
+      }else{
+        u=msm((mtm-1.5)/1.0);
+        x=(mechX+sn*0.85)+(mS.sx-(mechX+sn*0.85))*u;z=(mechZ+cs*0.85)+(mS.sz-(mechZ+cs*0.85))*u;
+        yaw=mechYaw+mS.dy2*u;pit=0.12*u;eye=1.6;
+        doorT=0;
+        if(mtm>=2.5){mechFinishExit();return}
+      }
+    }
+    mcx=x;mcz=z;mcamY=eye;mcyaw=yaw;mcpit=pit;
+    P.x=x;P.z=z;P.yaw=yaw;
+  }
+
+  /* ===== التحكم بالروبوت: نفس طريقة اللمس (يسار مشي، يمين دوران) بس أتقل وأبطأ ===== */
+  function mechStep(dt){
+    var l,mx,my,spd,d,k,sn,cs,tx,tz,nx,nz;
+    try{
+      if(mechMode===1){mechTrans(dt);return}
+      mx=mvx;my=mvy;l=Math.sqrt(mx*mx+my*my);
+      if(l>1){mx/=l;my/=l}
+      spd=runOn?3.0:1.9;
+      d=wrapA(P.yaw-mechYaw);k=5.0*dt;
+      if(d>k)d=k;else if(d<-k)d=-k;
+      mechYaw+=d;
+      sn=Math.sin(mechYaw);cs=Math.cos(mechYaw);
+      tx=(sn*my+cs*mx)*spd;tz=(cs*my-sn*mx)*spd;
+      k=Math.min(1,dt*6);
+      mechVx+=(tx-mechVx)*k;mechVz+=(tz-mechVz)*k;
+      nx=mechX+mechVx*dt;if(!mechHit(nx,mechZ))mechX=nx;else mechVx=0;
+      nz=mechZ+mechVz*dt;if(!mechHit(mechX,nz))mechZ=nz;else mechVz=0;
+      if(P.vy!==0||mechY>0){
+        P.vy-=9.5*dt;mechY+=P.vy*dt*0.6;
+        if(mechY<=0){mechY=0;P.vy=0}
+      }
+      P.jy=0;P.x=mechX;P.z=mechZ;
+      P.pit=lim(P.pit,-0.6,0.55);
+    }catch(e){mechAbort()}
+  }
+  function mechCam(){
+    cam.position.x=mcx;cam.position.y=mcamY;cam.position.z=mcz;
+    cam.rotation.y=mcyaw;cam.rotation.x=-mcpit;cam.rotation.z=0;
+  }
+  /* حركة المفاصل: أرجل بالعكس مع الأيدي، الركب بتنثني وقت الخطوة، والجسم بينزل شوي وقت فرد الرجلين */
+  function mechAnimate(dt){
+    var sp,k,amp,sw,c,kl,kr,gl,e,dx,dz,bl,br;
+    try{
+      mclock+=dt;
+      if(mechWornPending){
+        mechWornPending=false;
+        mechX=P.x;mechZ=P.z;mechYaw=P.yaw;mechY=0;mechVx=0;mechVz=0;
+        mechFarObs();mechHot.r=0.01;doorF=0;doorT=0;
+        mechMode=2;hudOn();
+        toast("لابس الروبوت: زر الفعل للنزول منه.");
+      }
+      if(mAura)mAura.rotation.y+=dt*0.9;
+      if(doorF<doorT)doorF=Math.min(doorT,doorF+dt*1.6);
+      else if(doorF>doorT)doorF=Math.max(doorT,doorF-dt*1.6);
+      e=doorF*doorF*(3-2*doorF);
+      mechDoorP.rotation.y=-1.9*e;
+      gl=0.82+0.18*Math.sin(mclock*3.2);
+      mGlow.emissiveColor=new B.Color3(0.3*gl,0.72*gl,gl);
+      k=1+0.12*Math.sin(mclock*3.2);
+      mHaloCore.scaling.x=0.7*k;mHaloCore.scaling.y=0.7*k;mHaloCore.scaling.z=0.35*k;
+      sp=Math.sqrt(mechVx*mechVx+mechVz*mechVz);
+      if(sp>0.03)gait+=dt*sp*3.9;
+      k=lim(sp/1.9,0,1.15);amp=0.42*k;sw=Math.sin(gait);c=Math.cos(gait);
+      kl=amp*1.5*Math.max(0,c)+0.04;kr=amp*1.5*Math.max(0,-c)+0.04;
+      mHipL.rotation.x=-amp*sw;mHipR.rotation.x=amp*sw;
+      mKnL.rotation.x=kl;mKnR.rotation.x=kr;
+      mAnL.rotation.x=-(mHipL.rotation.x+kl);mAnR.rotation.x=-(mHipR.rotation.x+kr);
+      mShL.rotation.x=amp*1.2*sw;mShR.rotation.x=-amp*1.2*sw;
+      mElL.rotation.x=-(0.2+0.35*k*Math.max(0,-sw));mElR.rotation.x=-(0.2+0.35*k*Math.max(0,sw));
+      bl=1.8-0.72*Math.cos(mHipL.rotation.x)-0.78*Math.cos(mHipL.rotation.x+kl)-0.3;
+      br=1.8-0.72*Math.cos(mHipR.rotation.x)-0.78*Math.cos(mHipR.rotation.x+kr)-0.3;
+      mechBody.position.y=-Math.min(bl,br);
+      mechRoot.position.x=mechX;mechRoot.position.y=mechY;mechRoot.position.z=mechZ;
+      mechRoot.rotation.y=mechYaw;
+      if(!mechHint&&mechMode===0){
+        dx=P.x-mechX;dz=P.z-mechZ;
+        if(dx*dx+dz*dz<9){mechHint=true;toast("روبوت حديدي: قرّب من صدره وكبّس زر الفعل لتفتح الباب وتدخل.")}
+      }
+      if(mechMode===2){
+        mcx=mechX+Math.sin(mechYaw)*0.03;mcz=mechZ+Math.cos(mechYaw)*0.03;
+        mcamY=(2.78+mechBody.position.y)*MS+mechY;mcyaw=mechYaw;mcpit=P.pit;
+      }
+      if(mechMode>0)mechCam();
+    }catch(e2){mechAbort()}
+  }
+  function mechAbort(){
+    mechMode=0;mtype=0;mechWorn=false;mechVx=0;mechVz=0;mechY=0;P.vy=0;P.jy=0;doorT=0;doorF=0;
+    try{
+      mechSetObs();mechSetHot();
+      if(mechFindStage()){P.x=mS.sx;P.z=mS.sz}
+    }catch(e){}
+    hudOff();
+  }
+
+  /* ===== إضافة: بدلة حديدية زرقاء أسطورية بدل الروبوت القديم (بنفس مكانه ونفس نظام الدخول والخروج والحركة).
+     القطع القديمة بتنحذف وقت البناء وبتنبنى القطع الجديدة على نفس المفاصل. الصدر بينفتح من النص بصفيحتين،
+     والظهر والأكتاف والذراعين واليدين والفخذين والساقين والقدمين والخوذة كلها بتنفتح. جوّا البدلة بتختفي القطع
+     منشان الكاميرا (مكان العينين) ما يحجبها شي، وبيضل التوهّج الأزرق على أطراف الشاشة. ===== */
+  var suL=null,suM=null,suN=null,suSH=0,HPI=1.5708;
+  function suMats(){
+    var m={};
+    function pb(c,mt,rg,em){
+      var p;
+      try{
+        p=new B.PBRMaterial("sum"+(mi++),scene);
+        p.albedoColor=new B.Color3(c[0],c[1],c[2]);p.metallic=mt;p.roughness=rg;
+        p.emissiveColor=new B.Color3(em[0],em[1],em[2]);
+      }catch(e){
+        p=new B.StandardMaterial("sum"+(mi++),scene);
+        p.diffuseColor=new B.Color3(c[0],c[1],c[2]);p.specularColor=new B.Color3(0.8,0.85,1);
+        p.emissiveColor=new B.Color3(em[0],em[1],em[2]);
+      }
+      p.backFaceCulling=false;return p;
+    }
+    m.b=pb([0.04,0.2,0.9],0.65,0.25,[0.01,0.05,0.2]);
+    m.s=pb([0.85,0.88,0.95],0.9,0.22,[0.1,0.1,0.12]);
+    m.d=pb([0.05,0.07,0.12],0.8,0.4,[0.01,0.02,0.04]);
+    m.g=new B.StandardMaterial("sug"+(mi++),scene);
+    m.g.diffuseColor=new B.Color3(0,0,0);m.g.specularColor=new B.Color3(0,0,0);
+    m.g.emissiveColor=new B.Color3(0.3,0.72,1);m.g.disableLighting=true;
+    m.k=new B.StandardMaterial("suk"+(mi++),scene);
+    m.k.diffuseColor=new B.Color3(0.3,0.6,0.95);m.k.specularColor=new B.Color3(1,1,1);
+    m.k.emissiveColor=new B.Color3(0.05,0.16,0.3);m.k.alpha=0.35;m.k.backFaceCulling=false;
+    return m;
+  }
+  function suBegin(){suL={b:[],s:[],d:[],g:[],k:[]}}
+  function suAdd(o,k,x,y,z,rx,ry,rz){mPlace(o,x,y,z,rx,ry,rz);suL[k].push(o);return o}
+  function ubx(k,w,h,d,x,y,z,rx,ry,rz){return suAdd(B.MeshBuilder.CreateBox("ubx",{width:w,height:h,depth:d},scene),k,x,y,z,rx,ry,rz)}
+  function ucy(k,dt,db,h,x,y,z,rx,ry,rz){return suAdd(B.MeshBuilder.CreateCylinder("ucy",{height:h,diameterTop:dt,diameterBottom:db,tessellation:12},scene),k,x,y,z,rx,ry,rz)}
+  function usp(k,d,x,y,z,sx,sy,sz){
+    var o=suAdd(B.MeshBuilder.CreateSphere("usp",{diameter:d,segments:8},scene),k,x,y,z);
+    if(sx)o.scaling=new B.Vector3(sx,sy,sz);return o;
+  }
+  function suEnd(p){var k;for(k in suL){mMerge(suL[k],suM[k],p)}suL=null}
+
+  function suArm(sx,sh,el){
+    var fp=mNode("sufp",el,sx*0.2,-0.34,0.16),hp=mNode("suhp",el,0,-0.7,-0.14);
+    suBegin();
+    ucy("b",0.32,0.27,0.5,0,-0.33,0);ucy("s",0.36,0.36,0.06,0,-0.14,0);usp("d",0.28,0,0,0);
+    ubx("g",0.04,0.3,0.02,0,-0.33,0.15);usp("d",0.28,0,-0.62,0);
+    suEnd(sh);
+    suBegin();
+    ucy("d",0.3,0.26,0.56,0,-0.34,0);ubx("g",0.03,0.34,0.02,0,-0.3,0.14);
+    ucy("s",0.34,0.34,0.06,0,-0.62,0);ubx("d",0.3,0.26,0.32,0,-0.8,0.02);
+    suEnd(el);
+    suBegin();ubx("b",0.08,0.5,0.34,0,0,-0.17);ubx("g",0.02,0.34,0.04,sx*0.045,0,-0.28);suEnd(fp);
+    suBegin();ubx("b",0.3,0.08,0.34,0,0,0.17);ubx("s",0.3,0.02,0.06,0,0.045,0.3);ubx("g",0.12,0.02,0.1,0,0.05,0.12);suEnd(hp);
+    return {fp:fp,hp:hp};
+  }
+  function suLeg(sx,hip,kn,an){
+    var tp=mNode("sutp",hip,sx*0.2,-0.38,0.2),sp=mNode("susp",kn,sx*0.19,-0.4,0.18),tc=mNode("sutc",an,0,-0.15,0.38);
+    suBegin();
+    ucy("d",0.4,0.4,0.5,0,0,0,0,0,HPI);ucy("d",0.36,0.3,0.62,0,-0.37,0);
+    ubx("b",0.3,0.4,0.08,0,-0.34,0.2);ubx("g",0.04,0.3,0.02,0,-0.34,0.25);usp("d",0.34,0,-0.72,0);
+    suEnd(hip);
+    suBegin();
+    ucy("d",0.32,0.26,0.68,0,-0.4,0);ubx("b",0.3,0.4,0.2,0,-0.3,-0.2);usp("g",0.1,0,-0.04,0.28);usp("d",0.28,0,-0.78,0);
+    suEnd(kn);
+    suBegin();
+    ubx("d",0.56,0.16,0.9,0,-0.21,0.14);ubx("b",0.5,0.2,0.3,0,-0.18,-0.28);ucy("s",0.34,0.34,0.1,0,-0.02,0);
+    suEnd(an);
+    suBegin();ubx("b",0.08,0.55,0.3,0,0,-0.15);ubx("g",0.02,0.4,0.04,sx*0.045,0,-0.26);suEnd(tp);
+    suBegin();ubx("b",0.08,0.55,0.3,0,0,-0.15);ubx("g",0.02,0.4,0.04,sx*0.045,0,-0.26);suEnd(sp);
+    suBegin();ubx("b",0.5,0.12,0.3,0,0,0.15);ubx("g",0.3,0.02,0.04,0,0.07,0.28);suEnd(tc);
+    return {tp:tp,sp:sp,tc:tc};
+  }
+  function suBuild(){
+    var old=mechRoot.getChildMeshes(false),i,sx,a,ar,lg,n={};
+    suM=suMats();mGlow=suM.g;mGlass=suM.k;
+    /* الحوض */
+    suBegin();
+    ubx("d",1.2,0.3,0.7,0,1.82,0);ubx("b",1.3,0.12,0.8,0,1.98,0);ubx("s",1.34,0.04,0.84,0,2.05,0);
+    ubx("b",0.5,0.34,0.1,0,1.72,0.42);ubx("g",0.3,0.04,0.02,0,1.72,0.48);
+    ubx("b",0.16,0.4,0.6,-0.72,1.8,0);ubx("b",0.16,0.4,0.6,0.72,1.8,0);ubx("d",0.5,0.3,0.3,0,1.76,-0.45);
+    suEnd(mechBody);
+    /* الجذع: هيكل مفتوح من قدّام ومن ورا، وجوّا غامق بخطوط مضيئة */
+    suBegin();
+    ubx("d",1.3,0.06,0.95,0,2.03,0);ubx("b",1.5,0.08,1.05,0,3.02,0);
+    ubx("b",0.08,1.0,1.0,-0.72,2.53,0);ubx("b",0.08,1.0,1.0,0.72,2.53,0);
+    ubx("s",0.04,0.3,0.4,-0.77,2.5,0);ubx("s",0.04,0.3,0.4,0.77,2.5,0);
+    ubx("d",1.3,0.9,0.08,0,2.53,-0.4);ubx("g",0.04,0.7,0.02,-0.45,2.55,-0.35);ubx("g",0.04,0.7,0.02,0.45,2.55,-0.35);
+    ubx("g",0.6,0.04,0.02,0,2.9,-0.35);ubx("d",0.9,0.1,0.3,0,2.4,0.1);
+    ubx("b",1.3,0.28,0.08,0,2.17,0.47);ubx("s",0.9,0.03,0.1,0,2.32,0.47);ubx("g",0.3,0.04,0.02,0,2.17,0.52);
+    ucy("d",0.34,0.4,0.2,0,3.1,0);ubx("s",0.7,0.06,0.3,0,3.06,0.3);
+    ubx("b",0.5,0.12,0.7,-0.9,3.0,0);ubx("b",0.5,0.12,0.7,0.9,3.0,0);
+    suEnd(mechTorso);
+    /* صفيحتا الصدر (القديمة mechDoorP هي اليسار، واليمين جديدة) */
+    mechDoorP.position=new B.Vector3(-0.66,2.67,0.5);
+    n.dR=mNode("mechDoorR",mechTorso,0.66,2.67,0.5);
+    for(a=0;a<2;a++){
+      sx=a?1:-1;
+      suBegin();
+      ubx("b",0.66,0.74,0.1,-sx*0.33,0,0);ubx("s",0.66,0.04,0.12,-sx*0.33,0.38,0);ubx("s",0.66,0.04,0.12,-sx*0.33,-0.38,0);
+      ubx("g",0.04,0.5,0.02,-sx*0.1,0,0.06);ubx("d",0.3,0.3,0.03,-sx*0.4,0.05,0.06);ubx("g",0.22,0.03,0.02,-sx*0.4,0.1,0.08);
+      suEnd(a?n.dR:mechDoorP);
+    }
+    /* الظهر */
+    n.bp=mNode("subp",mechTorso,0,2.05,-0.52);
+    suBegin();
+    ubx("b",1.4,0.98,0.1,0,0.5,0);ubx("s",1.4,0.04,0.12,0,0.98,0);ubx("g",0.5,0.05,0.02,0,0.7,-0.06);
+    ucy("d",0.26,0.3,0.4,-0.27,0.9,-0.18);ucy("d",0.26,0.3,0.4,0.27,0.9,-0.18);
+    ucy("g",0.2,0.2,0.03,-0.27,1.1,-0.18);ucy("g",0.2,0.2,0.03,0.27,1.1,-0.18);
+    suEnd(n.bp);
+    /* الأكتاف */
+    n.pl=mNode("supl",mechTorso,-1.0,2.95,0);n.pr=mNode("supr",mechTorso,1.0,2.95,0);
+    for(a=0;a<2;a++){
+      sx=a?1:-1;
+      suBegin();
+      usp("b",0.7,sx*0.1,0.05,0,1,0.8,1.1);usp("s",0.3,sx*0.12,0.18,0);ubx("g",0.04,0.2,0.4,sx*0.4,0,0);usp("d",0.3,sx*0.05,-0.18,0);
+      suEnd(a?n.pr:n.pl);
+    }
+    ar=suArm(-1,mShL,mElL);n.fpL=ar.fp;n.hpL=ar.hp;
+    ar=suArm(1,mShR,mElR);n.fpR=ar.fp;n.hpR=ar.hp;
+    lg=suLeg(-1,mHipL,mKnL,mAnL);n.tpL=lg.tp;n.spL=lg.sp;n.tcL=lg.tc;
+    lg=suLeg(1,mHipR,mKnR,mAnR);n.tpR=lg.tp;n.spR=lg.sp;n.tcR=lg.tc;
+    /* الخوذة: القشرة الخلفية + وجه غامق بعيون، والواجهة (visor) بتنقلب لفوق */
+    n.vs=mNode("suvis",mechHead,0,0.42,0);
+    suBegin();
+    ucy("d",0.3,0.34,0.16,0,0,0);usp("b",0.66,0,0.32,-0.1,1,0.95,0.7);ubx("s",0.1,0.1,0.5,0,0.62,-0.02);
+    ubx("d",0.44,0.3,0.1,0,0.2,0.16);ubx("g",0.1,0.05,0.02,-0.1,0.25,0.215);ubx("g",0.1,0.05,0.02,0.1,0.25,0.215);
+    ucy("s",0.16,0.16,0.14,-0.35,0.28,0,0,0,HPI);ucy("s",0.16,0.16,0.14,0.35,0.28,0,0,0,HPI);
+    suEnd(mechHead);
+    suBegin();
+    ubx("b",0.5,0.4,0.1,0,-0.2,0.3);ubx("g",0.36,0.07,0.02,0,-0.14,0.355);
+    ubx("s",0.52,0.06,0.12,0,-0.01,0.3);ubx("s",0.3,0.06,0.1,0,-0.4,0.3);
+    suEnd(n.vs);
+    mHaloCore.position=new B.Vector3(0,2.68,0.6);
+    for(i=0;i<old.length;i++){if(old[i]!==mHaloCore&&old[i]!==mAura)old[i].dispose()}
+    suN=n;suSH=0;
+  }
+  var suBuildOld=buildMech;
+  buildMech=function(){
+    suN=null;suBuildOld();
+    try{if(mechOk)suBuild()}
+    catch(eS){
+      try{console.error(eS)}catch(x){}
+    }
+  };
+  /* وضعية الفتح: e للصدر/الظهر/الأطراف، والخوذة بتسكّر آخر وحدة بعد ما يسكّروا الباقي */
+  function suPose(dt){
+    var e=doorF*doorF*(3-2*doorF),hT=(doorT>0||doorF>0.08)?1:0,h,n=suN;
+    if(suSH<hT)suSH=Math.min(hT,suSH+dt*1.5);else if(suSH>hT)suSH=Math.max(hT,suSH-dt*1.2);
+    h=suSH*suSH*(3-2*suSH);
+    n.dR.rotation.y=1.9*e;
+    n.bp.rotation.x=-0.85*e;
+    n.pl.position.x=-1.0-0.3*e;n.pr.position.x=1.0+0.3*e;
+    n.pl.rotation.z=-0.35*e;n.pr.rotation.z=0.35*e;
+    n.fpL.rotation.y=1.1*e;n.fpR.rotation.y=-1.1*e;
+    n.tpL.rotation.y=1.0*e;n.tpR.rotation.y=-1.0*e;
+    n.spL.rotation.y=1.0*e;n.spR.rotation.y=-1.0*e;
+    n.hpL.rotation.x=-1.0*e;n.hpR.rotation.x=-1.0*e;
+    n.tcL.rotation.x=-0.8*e;n.tcR.rotation.x=-0.8*e;
+    mechHead.position.y=3.08+0.14*h;
+    n.vs.rotation.x=-1.35*h;
+    mHaloCore.setEnabled(e<0.05);
+    mechRoot.setEnabled(mechMode!==2);
+  }
+  var suAnimOld=mechAnimate;
+  mechAnimate=function(dt){
+    var dx,dz;
+    /* وهي واقفة بتنفتح بس لما النقطة اللي بنص الشاشة (اللي بتضوي) تكون عليها، وبتسكّر لما تبعد النقطة عنها. القرب لحاله ما بيفتحها */
+    if(suN&&mechMode===0){doorT=(mechHot&&pick()===mechHot)?1:0}
+    suAnimOld(dt);
+    if(suN){try{suPose(dt)}catch(eP){}}
+  };
+
   /* ===== الحركة والتصادم ===== */
   function hit(x,z){
     var i,o,r=0.3;
     if(z<Z0+0.3){return !(x>HATX0&&x<HATX1)}
-    if(z>Z1-0.3){return !(x>DOORX0+0.15&&x<DOORX1-0.15)}
+    if(z>Z1-0.3){return doorOpen?!(x>DOORX0+0.15&&x<DOORX1-0.15):true}
     if(x<X0+0.3||x>X1-0.3)return true;
     for(i=0;i<OBS.length;i++){o=OBS[i];if(x>o[0]-r&&x<o[1]+r&&z>o[2]-r&&z<o[3]+r)return true}
     return false;
   }
+  function jump(){if(P.jy===0&&P.vy===0)P.vy=3.3}
   function step(dt){
     var l=Math.sqrt(mvx*mvx+mvy*mvy),mx=mvx,my=mvy,spd=runOn?3.1:1.85,s,cz,vx,vz,nx,nz;
+    updateDoor();
+    if(mechMode>0){mechStep(dt);return}
     if(l>1){mx/=l;my/=l;l=1}
     s=Math.sin(P.yaw);cz=Math.cos(P.yaw);
     vx=(s*my+cz*mx)*spd;vz=(cz*my-s*mx)*spd;
     nx=P.x+vx*dt;if(!hit(nx,P.z))P.x=nx;
     nz=P.z+vz*dt;if(!hit(P.x,nz))P.z=nz;
-    if(l>0.05){P.bob+=dt*(runOn?12:8);bobv=Math.sin(P.bob)*0.028*l}else bobv=bobv*0.85;
+    if(P.jy>0||P.vy>0){P.vy-=9.5*dt;P.jy+=P.vy*dt;if(P.jy<=0){P.jy=0;P.vy=0}}
+    if(l>0.05&&P.jy===0){P.bob+=dt*(runOn?12:8);bobv=Math.sin(P.bob)*0.028*l}else bobv=bobv*0.85;
   }
   function animate(dt){
     clock+=dt;
-    cam.position.x=P.x;cam.position.y=1.6+bobv;cam.position.z=P.z;
+    cam.position.x=P.x;cam.position.y=1.6+P.jy+bobv;cam.position.z=P.z;
     cam.rotation.y=P.yaw;cam.rotation.x=-P.pit;cam.rotation.z=0;
+    if(mechOk)mechAnimate(dt);
     if(lampL1&&lightsOn)lampL1.intensity=0.8*(1+0.02*Math.sin(clock*7));
     if(lampL2&&lightsOn)lampL2.intensity=0.7*(1+0.02*Math.sin(clock*6.4));
     if(P.z<=HATX1*0+Z0+0.65&&P.x>HATX0-0.3&&P.x<HATX1+0.3){exitToDuct();return}
@@ -6585,8 +7293,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
   }
 
   function pick(){
-    var best=null,bs=99,i,o,dx,dy,dz,d,l,dot,cp=Math.cos(P.pit),ey=1.6;
+    var best=null,bs=99,i,o,dx,dy,dz,d,l,dot,cp=Math.cos(P.pit),ey=1.6+P.jy;
     var fx=Math.sin(P.yaw)*cp,fy=Math.sin(P.pit),fz=Math.cos(P.yaw)*cp,s;
+    if(mechMode>0)return null;
     for(i=0;i<HOT.length;i++){
       o=HOT[i];dx=o.x-P.x;dy=(o.y-ey)*0.5;dz=o.z-P.z;
       d=Math.sqrt(dx*dx+dz*dz);if(d>o.r)continue;
@@ -6597,7 +7306,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     return best;
   }
   function act(){
-    var o=pick();
+    var o;
+    if(mechMode>0){if(mechMode===2)mechExit();return}
+    o=pick();
     if(!o){toast("ما في شي قدامك تتعامل معه.");return}
     if(o.fn)o.fn();else toast(o.t);
   }
@@ -6695,9 +7406,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
   }
   bindBtn("wbAct",act,null);
   bindBtn("wbRun",function(){runOn=true},function(){runOn=false});
+  bindBtn("wbJump",jump,null);
   document.getElementById("wbPause").addEventListener("pointerdown",function(e){e.preventDefault();e.stopPropagation();pauseGame()});
   document.getElementById("wbResume").addEventListener("click",resumeGame);
   document.getElementById("wbExit").addEventListener("click",exitToMenu);
+  document.getElementById("wbCancel").addEventListener("click",exitToMenu);
 
   var rzT=0;
   function onRz(){clearTimeout(rzT);rzT=setTimeout(fit,200)}
@@ -6763,7 +7476,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     try{if(engine)engine.stopRenderLoop()}catch(e){}
     try{if(scene)scene.dispose()}catch(e2){}
     try{if(engine)engine.dispose()}catch(e3){}
-    engine=null;scene=null;cam=null;lampL1=null;lampL2=null;bulbMats=[];
+    engine=null;scene=null;cam=null;lampL1=null;lampL2=null;bulbMats=[];doorLeaf=null;doorMat=null;
     mats={};groups={};
     if(cv&&cv.parentNode)cv.parentNode.removeChild(cv);
     cv=null;mvx=0;mvy=0;runOn=false;movePid=null;lookPid=null;
@@ -6809,8 +7522,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
     engine=new B.Engine(cv,false,{antialias:false,stencil:false,preserveDrawingBuffer:false,powerPreference:"high-performance"},false);
     scene=new B.Scene(engine);
     buildWorld();
-    if(enterSide==="shops"){P.x=0;P.z=Z1-0.9;P.yaw=3.14159;toast("رجعت عالورشة من باب المحلات.")}
-    else{P.x=0;P.z=Z0+0.9;P.yaw=0;toast("نزلت بالورشة من فتحة التهوية.")}
+    if(enterSide==="shops"){P.x=0;P.z=Z1-0.9;P.yaw=3.14159;toast("رجعت عالورشة من باب المحلات.");setDoor(true,true)}
+    else{P.x=0;P.z=Z0+0.9;P.yaw=0;toast("نزلت بالورشة من فتحة التهوية.");setDoor(false,true)}
     P.pit=0;P.jy=0;P.vy=0;P.bob=0;bobv=0;mvx=0;mvy=0;runOn=false;
     frame=0;lastT=0;fcnt=0;ft0=0;lowN=0;clock=0;
     movePid=null;lookPid=null;paused=false;
@@ -6833,68 +7546,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--on);overflow:hid
   }
   window.__wbEnter=enter;
 })();
-</script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script>
-  var firebaseConfig={apiKey:"AIzaSyCuNJlatOr6DlnZzLKIHKJDMxKrU3btHS0",authDomain:"halbat-al-abtal.firebaseapp.com",projectId:"halbat-al-abtal",storageBucket:"halbat-al-abtal.firebasestorage.app",messagingSenderId:"573454238326",appId:"1:573454238326:web:5968a9174977becd605557"};
-  firebase.initializeApp(firebaseConfig);
-  var __msg=null;try{__msg=firebase.messaging()}catch(e){__msg=null}
-  var __db=null;try{__db=firebase.firestore()}catch(e){__db=null}
-
-  /* معرّف ثابت لهالجهاز، نولّده مرة وحدة ونخزّنه محليًا */
-  function __deviceId(){
-    try{
-      var id=localStorage.getItem("habtal_device_id");
-      if(!id){
-        id="dev-"+Date.now()+"-"+Math.random().toString(36).slice(2,10);
-        localStorage.setItem("habtal_device_id",id);
-      }
-      return id;
-    }catch(e){return "dev-unknown"}
-  }
-
-  /* كل ما اللاعب يفتح اللعبة، منسجّل "آخر ظهور" بغض النظر عن الإشعارات، عشان نقدر نحسب الغياب */
-  function __touchLastSeen(){
-    if(!__db)return;
-    try{
-      __db.collection("devices").doc(__deviceId()).set({
-        lastSeen: firebase.firestore.FieldValue.serverTimestamp()
-      },{merge:true});
-    }catch(e){}
-  }
-  __touchLastSeen();
-
-  window.enableGameNotifications=function(){
-    return new Promise(function(resolve,reject){
-      if(!__msg){reject();return}
-      Notification.requestPermission().then(function(p){
-        if(p==="granted"){
-          __msg.getToken({vapidKey:"BDwlnProxRa3J801QK2HDoAvoSjSh-eF9trC_qFfsU2x2nY-n2hp0gVWlZOaOeOic9YfscBhM7WLeiqasKKds2E"}).then(function(t){
-            console.log("Device token:",t);
-            window.__lastFcmToken=t;
-            if(window.__refreshNotifBtn)window.__refreshNotifBtn();
-            if(__db){
-              try{
-                __db.collection("devices").doc(__deviceId()).set({
-                  token:t,
-                  notifStatus:"granted",
-                  lastSeen:firebase.firestore.FieldValue.serverTimestamp()
-                },{merge:true});
-              }catch(e){}
-            }
-            resolve("✅ تم التفعيل")
-          }).catch(function(){reject()});
-        }else{
-          if(__db){
-            try{__db.collection("devices").doc(__deviceId()).set({notifStatus:"denied"},{merge:true})}catch(e){}
-          }
-          resolve("🚫 تم الرفض")
-        }
-      }).catch(function(){reject()});
-    });
-  };
 </script>
 
 </body>
